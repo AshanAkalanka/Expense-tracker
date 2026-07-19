@@ -12,4 +12,5 @@ public class UserProfileResponse {
     private String phone;
     private String profilePictureUrl;
     private String fullName;
+    private String currency;
 }

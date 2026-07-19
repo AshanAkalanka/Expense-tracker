@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -49,6 +50,7 @@ public class UserController {
         response.setLastName(user.getLastName());
         response.setPhone(user.getPhone());
         response.setProfilePictureUrl(user.getProfilePictureUrl());
+        response.setCurrency(user.getCurrency());
         String fullName = ((user.getFirstName() != null ? user.getFirstName() : "") + " " +
                 (user.getLastName() != null ? user.getLastName() : "")).trim();
         response.setFullName(fullName.isEmpty() ? null : fullName);
@@ -83,6 +85,9 @@ public class UserController {
         }
         if (request.getPhone() != null) {
             user.setPhone(request.getPhone().trim());
+        }
+        if (request.getCurrency() != null) {
+            user.setCurrency(request.getCurrency().trim());
         }
 
         userRepository.save(user);
@@ -157,7 +162,7 @@ public class UserController {
                     : "";
             String newFilename = UUID.randomUUID() + fileExtension;
             Path filePath = uploadPath.resolve(newFilename);
-            Files.copy(file.getInputStream(), filePath);
+            Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
             String username = ((UserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername();
             User user = userRepository.findByUsername(username)
@@ -177,6 +182,8 @@ public class UserController {
         }
     }
 
+    // No @PreAuthorize here — permitAll() in SecurityConfig allows unauthenticated access
+    // so browsers can load <img src="..."> without a Bearer token
     @GetMapping("/profile-picture/{filename}")
     public ResponseEntity<byte[]> getProfilePicture(@PathVariable String filename) {
         try {

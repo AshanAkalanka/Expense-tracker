@@ -17,6 +17,7 @@ public class User {
     private String lastName;
     private String phone;
     private String profilePictureUrl;
+    private String currency;
 
     public User() {}
 
@@ -52,6 +53,10 @@ public class User {
         return profilePictureUrl;
     }
 
+    public String getCurrency() {
+        return currency;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -82,5 +87,9 @@ public class User {
 
     public void setProfilePictureUrl(String profilePictureUrl) {
         this.profilePictureUrl = profilePictureUrl;
+    }
+
+    public void setCurrency(String currency) {
+        this.currency = currency;
     }
 }

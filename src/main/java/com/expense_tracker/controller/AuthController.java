@@ -4,6 +4,9 @@ import com.expense_tracker.dto.RegisterRequest;
 import com.expense_tracker.model.User;
 import com.expense_tracker.repository.UserRepository;
 import com.expense_tracker.util.JwtUtil;
+import com.expense_tracker.model.PasswordResetToken;
+import com.expense_tracker.repository.PasswordResetTokenRepository;
+import com.expense_tracker.service.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,6 +41,12 @@ public class AuthController {
 
     @Autowired
     private UserDetailsService userDetailsService;
+    
+    @Autowired
+    private PasswordResetTokenRepository tokenRepository;
+    
+    @Autowired
+    private EmailService emailService;
 
     // Register endpoint
     @PostMapping("/register")
@@ -58,13 +67,13 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
         }
 
-        if (userRepository.findByUsername(request.getUsername()) != null) {
+        if (userRepository.findByUsername(request.getUsername()).isPresent()) {
             Map<String, String> error = new HashMap<>();
             error.put("message", "Username taken");
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
         }
 
-        if (userRepository.findByEmail(request.getEmail()) != null) {
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             Map<String, String> error = new HashMap<>();
             error.put("message", "Email already in use");
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
@@ -97,9 +106,58 @@ public class AuthController {
 
         UserDetails userDetails = userDetailsService.loadUserByUsername(user.getUsername());
         String token = jwtUtil.generateToken(userDetails);
-        
+
         Map<String, String> response = new HashMap<>();
         response.put("token", token);
+        return ResponseEntity.ok(response);
+    }
+
+    // Forgot Password endpoint
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+        if (email == null || email.trim().isEmpty()) {
+            Map<String, String> error = new HashMap<>();
+            error.put("message", "Email is required");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        }
+
+        java.util.Optional<User> userOpt = userRepository.findByEmail(email);
+        if (!userOpt.isPresent()) {
+            // Don't reveal that the user does not exist for security reasons
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "If that email address is in our database, we will send you an email to reset your password.");
+            return ResponseEntity.ok(response);
+        }
+        
+        User user = userOpt.get();
+
+        // Delete any existing tokens for this user
+        // Note: PasswordResetTokenRepository doesn't exist yet in AuthController.
+        // I need to add that next.
+        try {
+            tokenRepository.deleteByUser(user);
+        } catch(Exception e) {
+            // ignore if no tokens
+        }
+
+        // Generate new token
+        String token = java.util.UUID.randomUUID().toString();
+        PasswordResetToken resetToken = new PasswordResetToken(token, user);
+        tokenRepository.save(resetToken);
+
+        // Send email
+        try {
+            emailService.sendPasswordResetEmail(user.getEmail(), token);
+        } catch (Exception e) {
+            // If email fails, we might want to log it and return an error
+            Map<String, String> error = new HashMap<>();
+            error.put("message", "Error sending email. Please try again later.");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "If that email address is in our database, we will send you an email to reset your password.");
         return ResponseEntity.ok(response);
     }
 }
