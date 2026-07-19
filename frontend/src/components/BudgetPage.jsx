@@ -3,7 +3,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { getCurrencySymbol } from "../utils/currency";
 import { motion } from "framer-motion";
-import { FiArrowLeft, FiPlus, FiTarget, FiTrash2, FiEdit2, FiCheck } from "react-icons/fi";
+import { FiArrowLeft, FiArrowRight, FiPlus, FiTarget, FiTrash2, FiEdit2, FiCheck } from "react-icons/fi";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -100,10 +100,14 @@ const BudgetPage = () => {
 
             <div className="max-w-5xl mx-auto px-4 md:px-6 py-8 space-y-8">
                 {/* Month selector */}
-                <div className="flex items-center gap-4">
-                    <button onClick={prevMonth} className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 font-semibold hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors text-sm">&larr;</button>
-                    <span className="text-lg font-bold text-gray-900 dark:text-white min-w-32 text-center">{monthLabel(selectedMonth)}</span>
-                    <button onClick={nextMonth} className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 font-semibold hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors text-sm">&rarr;</button>
+                <div className="flex items-center justify-center gap-6 my-6">
+                    <button onClick={prevMonth} className="px-8 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors shadow-sm flex items-center justify-center">
+                        <FiArrowLeft className="w-5 h-5 text-slate-600 dark:text-slate-300" strokeWidth={1.5} />
+                    </button>
+                    <span className="text-2xl font-bold text-[#0f172a] dark:text-white min-w-36 text-center">{monthLabel(selectedMonth)}</span>
+                    <button onClick={nextMonth} className="px-8 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors shadow-sm flex items-center justify-center">
+                        <FiArrowRight className="w-5 h-5 text-slate-600 dark:text-slate-300" strokeWidth={1.5} />
+                    </button>
                 </div>
 
                 {/* Add budget form */}

@@ -9,6 +9,8 @@ import UserProfile from "./components/UserProfile";
 import ExpensesPage from "./pages/ExpensesPage";
 import BudgetPage from "./components/BudgetPage";
 import SavingsGoalsPage from "./components/SavingsGoalsPage";
+import CategoriesPage from "./pages/CategoriesPage";
+import ReportsPage from "./pages/ReportsPage";
 import Layout from "./components/Layout";
 
 const ProtectedRoute = ({ children }) => {
@@ -35,8 +37,8 @@ function App() {
                 <Route path="/account-settings" element={<ProtectedRoute><AccountSettings /></ProtectedRoute>} />
                 <Route path="/budgets" element={<ProtectedRoute><BudgetPage /></ProtectedRoute>} />
                 <Route path="/savings-goals" element={<ProtectedRoute><SavingsGoalsPage /></ProtectedRoute>} />
-                <Route path="/reports" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-                <Route path="/categories" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+                <Route path="/reports" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
+                <Route path="/categories" element={<ProtectedRoute><CategoriesPage /></ProtectedRoute>} />
 
                 {/* Fallback */}
                 <Route path="*" element={<Navigate to="/" replace />} />

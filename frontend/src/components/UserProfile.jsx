@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { FiArrowLeft, FiEdit2 } from "react-icons/fi";
 
 const UserProfile = () => {
     const [user, setUser] = useState(null);
@@ -26,110 +27,95 @@ const UserProfile = () => {
         fetchUser();
     }, [token]);
 
-    const fullName =
-        `${user?.firstName || ""} ${user?.lastName || ""}`.trim() ||
-        user?.username;
-
+    const fullName = `${user?.firstName || ""} ${user?.lastName || ""}`.trim() || user?.username;
     const avatarUrl = user?.profilePictureUrl || user?.avatarUrl || "";
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-black flex items-center justify-center">
-                <p className="text-gray-400 text-sm">Loading profile…</p>
+            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+                <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
             </div>
         );
     }
 
     if (error) {
         return (
-            <div className="min-h-screen bg-black flex items-center justify-center">
-                <p className="text-red-400 text-sm">{error}</p>
+            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+                <p className="text-red-500 font-bold">{error}</p>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-[radial-gradient(1200px_650px_at_top,#111827,#000)] flex items-center justify-center px-4">
-            <div className="w-full max-w-xl text-white text-center">
-
-                {/* Title */}
-                <h1 className="mt-6 text-4xl font-extrabold">
-                    My Profile
-                </h1>
-                <p className="mt-2 text-gray-300 text-sm">
-                    Account information
-                </p>
-
-                {/* Avatar */}
-                <div className="mt-10 flex flex-col items-center">
-                    <div className="w-24 h-24 rounded-full bg-green-500 text-black flex items-center justify-center overflow-hidden">
-                        {avatarUrl ? (
-                            <img
-                                src={avatarUrl}
-                                alt="Profile"
-                                className="w-full h-full object-cover"
-                            />
-                        ) : (
-                            <span className="text-3xl font-extrabold">
-                {(fullName || "U").charAt(0).toUpperCase()}
-              </span>
-                        )}
-                    </div>
-
-                    <p className="mt-4 text-xl font-bold">{fullName}</p>
-                    <p className="text-gray-400 text-sm">@{user?.username}</p>
+        <div className="min-h-screen bg-gray-50 font-sans pb-12">
+            <nav className="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-40 mb-8">
+                <div className="max-w-3xl mx-auto px-6 h-16 flex items-center gap-4">
+                    <button onClick={() => navigate("/dashboard")} className="p-2 rounded-xl hover:bg-gray-100 transition-colors">
+                        <FiArrowLeft className="w-5 h-5 text-gray-600" />
+                    </button>
+                    <span className="text-xl font-extrabold text-gray-900">
+                        My Profile
+                    </span>
                 </div>
+            </nav>
 
-                {/* Details (NO BOXES) */}
-                <div className="mt-10 space-y-4 text-left max-w-sm mx-auto">
-
-                    <div>
-                        <p className="text-xs text-gray-400 uppercase tracking-wide">
-                            Email
-                        </p>
-                        <p className="text-gray-200">{user?.email || "-"}</p>
-                    </div>
-
-                    <div className="flex justify-between gap-6">
-                        <div>
-                            <p className="text-xs text-gray-400 uppercase tracking-wide">
-                                First name
-                            </p>
-                            <p className="text-gray-200">{user?.firstName || "-"}</p>
+            <div className="max-w-3xl mx-auto px-4">
+                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                    {/* Header Background */}
+                    <div className="h-32 bg-gradient-to-r from-indigo-500 to-purple-500 relative"></div>
+                    
+                    <div className="px-8 pb-8 relative">
+                        {/* Avatar */}
+                        <div className="absolute -top-16 left-8">
+                            <div className="w-32 h-32 rounded-3xl bg-white p-2 shadow-sm">
+                                <div className="w-full h-full rounded-2xl bg-indigo-600 flex items-center justify-center overflow-hidden">
+                                    {avatarUrl ? (
+                                        <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+                                    ) : (
+                                        <span className="text-4xl font-extrabold text-white">
+                                            {(fullName || "U").charAt(0).toUpperCase()}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
                         </div>
 
-                        <div>
-                            <p className="text-xs text-gray-400 uppercase tracking-wide">
-                                Last name
-                            </p>
-                            <p className="text-gray-200">{user?.lastName || "-"}</p>
+                        <div className="flex justify-end pt-4">
+                            <button
+                                onClick={() => navigate("/account-settings")}
+                                className="flex items-center gap-2 px-5 py-2.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold rounded-xl transition-colors shadow-sm text-sm"
+                            >
+                                <FiEdit2 /> Edit Profile
+                            </button>
+                        </div>
+
+                        <div className="mt-8">
+                            <h1 className="text-3xl font-extrabold text-gray-900">{fullName}</h1>
+                            <p className="text-gray-500 font-medium mt-1">@{user?.username}</p>
+                        </div>
+
+                        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="p-5 bg-gray-50 rounded-2xl border border-gray-100">
+                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Email Address</p>
+                                <p className="font-semibold text-gray-900">{user?.email || "Not set"}</p>
+                            </div>
+                            
+                            <div className="p-5 bg-gray-50 rounded-2xl border border-gray-100">
+                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Phone Number</p>
+                                <p className="font-semibold text-gray-900">{user?.phone || "Not set"}</p>
+                            </div>
+                            
+                            <div className="p-5 bg-gray-50 rounded-2xl border border-gray-100">
+                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">First Name</p>
+                                <p className="font-semibold text-gray-900">{user?.firstName || "Not set"}</p>
+                            </div>
+                            
+                            <div className="p-5 bg-gray-50 rounded-2xl border border-gray-100">
+                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Last Name</p>
+                                <p className="font-semibold text-gray-900">{user?.lastName || "Not set"}</p>
+                            </div>
                         </div>
                     </div>
-
-                    <div>
-                        <p className="text-xs text-gray-400 uppercase tracking-wide">
-                            Phone
-                        </p>
-                        <p className="text-gray-200">{user?.phone || "-"}</p>
-                    </div>
-
-                </div>
-
-                {/* Small buttons */}
-                <div className="mt-10 flex justify-center gap-4">
-                    <button
-                        onClick={() => navigate("/account-settings")}
-                        className="px-5 py-2 rounded-full bg-green-500 text-black text-sm font-semibold hover:brightness-110"
-                    >
-                        Edit
-                    </button>
-
-                    <button
-                        onClick={() => navigate("/dashboard")}
-                        className="px-5 py-2 rounded-full bg-white/10 text-gray-200 text-sm hover:bg-white/20"
-                    >
-                        Back
-                    </button>
                 </div>
             </div>
         </div>

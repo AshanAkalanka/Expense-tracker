@@ -1,37 +1,106 @@
-HELP.md
+# ========================================
+# ExpenseTracker – Complete .gitignore
+# Spring Boot (Maven) + React (CRA)
+# ========================================
+
+# ── Maven / Java Build ──
 target/
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# ── Spring Boot ──
+application-local.properties
+application-secret.properties
+logs/
+*.log
+hs_err_pid*
+replay_pid*
+
+# ── Maven Wrapper ──
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-### STS ###
+# ── IDE: IntelliJ IDEA ──
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# ── IDE: Eclipse / STS ──
 .apt_generated
 .classpath
 .factorypath
 .project
-.settings
+.settings/
 .springBeans
 .sts4-cache
+bin/
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-
-### NetBeans ###
+# ── IDE: NetBeans ──
 /nbproject/private/
 /nbbuild/
 /dist/
 /nbdist/
 /.nb-gradle/
+
+# ── IDE: VS Code ──
+.vscode/
+
+# ── Frontend: Node / React (CRA) ──
+frontend/node_modules/
+frontend/build/
+frontend/.env
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+frontend/.pnp
+frontend/.pnp.js
+frontend/coverage/
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+
+# ── OS Files ──
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+ehthumbs.db
+[Dd]esktop.ini
+
+# ── Uploaded Files (user content, not source) ──
+uploads/
+
+# ── Image Files (don't track binary images) ──
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.webp
+*.ico
+*.tiff
+*.tif
+
+# EXCEPTION: Keep the app logo in public
+!frontend/public/logo.png
+
+# ── Misc / Tool Configs ──
+.qodo/
+HELP.md
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 
-### VS Code ###
-.vscode/
-.qodo
-.mvn
-
-uploads
+# ── Package lock (optional – uncomment if you want to track it) ──
+# frontend/package-lock.json
