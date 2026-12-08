@@ -8,6 +8,21 @@ import {
     LineElement, PointElement, CategoryScale, LinearScale, Filler,
 } from "chart.js";
 import { getCurrencySymbol } from "../utils/currency";
+import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
+import {
+    ArrowUpRight,
+    BellRing,
+    CircleMinus,
+    CirclePlus,
+    FileChartColumn,
+    Landmark,
+    PiggyBank,
+    Repeat2,
+    Settings,
+    TrendingDown,
+    TrendingUp,
+} from "lucide-react";
+import CategorySelect from "./CategorySelect";
 
 ChartJS.register(ArcElement, Tooltip, Legend, LineElement, PointElement, CategoryScale, LinearScale, Filler);
 
@@ -15,7 +30,76 @@ const PALETTE = ["#6366f1","#22c55e","#f59e0b","#ef4444","#3b82f6","#ec4899","#1
 const CURRENCIES = ["USD","EUR","GBP","LKR","INR","JPY","AUD","CAD","SGD","AED"];
 const MONTH_LABELS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
+const expenseActionImage = "https://images.unsplash.com/photo-1725258080098-727051947997?auto=format&fit=crop&w=1000&q=82";
+const incomeActionImage = "https://images.unsplash.com/photo-1633158829875-e5316a358c6f?auto=format&fit=crop&w=1000&q=82";
+const reportsActionImage = "https://images.unsplash.com/photo-1707902665498-a202981fb5ac?auto=format&fit=crop&w=1000&q=82";
+
 const sym = getCurrencySymbol;
+
+const MiniCalendar = () => {
+    const [date, setDate] = useState(new Date());
+
+    const prevMonth = () => {
+        setDate(new Date(date.getFullYear(), date.getMonth() - 1, 1));
+    };
+
+    const nextMonth = () => {
+        setDate(new Date(date.getFullYear(), date.getMonth() + 1, 1));
+    };
+
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const days = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+
+    // Get days in month
+    const getDaysInMonth = (year, month) => new Date(year, month + 1, 0).getDate();
+    const firstDay = new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+    const daysInMonth = getDaysInMonth(date.getFullYear(), date.getMonth());
+
+    const today = new Date();
+    const isCurrentMonth = today.getMonth() === date.getMonth() && today.getFullYear() === date.getFullYear();
+
+    const blanks = Array(firstDay).fill(null);
+    const monthDays = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+
+    return (
+        <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+            <h3 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <span className="material-symbols-rounded text-indigo-500 text-[18px]">calendar_month</span>
+                Calendar
+            </h3>
+
+            <div className="flex items-center justify-between mb-6">
+                <button onClick={prevMonth} className="px-5 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 transition-colors flex items-center justify-center">
+                    <FiArrowLeft className="w-5 h-5 text-gray-600" strokeWidth={1.5} />
+                </button>
+                <span className="text-base font-extrabold text-slate-800">{monthNames[date.getMonth()]} {date.getFullYear()}</span>
+                <button onClick={nextMonth} className="px-5 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 transition-colors flex items-center justify-center">
+                    <FiArrowRight className="w-5 h-5 text-gray-600" strokeWidth={1.5} />
+                </button>
+            </div>
+
+            <div className="grid grid-cols-7 gap-1 text-center mb-2">
+                {days.map(d => (
+                    <div key={d} className="text-[10px] font-bold text-gray-400">{d}</div>
+                ))}
+            </div>
+
+            <div className="grid grid-cols-7 gap-y-2 gap-x-1 text-center text-sm">
+                {blanks.map((_, i) => <div key={`blank-${i}`} />)}
+                {monthDays.map(d => {
+                    const isToday = isCurrentMonth && today.getDate() === d;
+                    return (
+                        <div key={d} className="flex justify-center">
+                            <span className={`w-7 h-7 flex items-center justify-center rounded-full text-xs font-semibold ${isToday ? 'bg-indigo-500 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50 cursor-pointer'}`}>
+                                {d}
+                            </span>
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+};
 
 const Dashboard = () => {
     // ── Expenses state ──
@@ -235,17 +319,20 @@ const Dashboard = () => {
         return user.fullName || user.username || "User";
     };
 
-    const inputCls = "w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm";
-    const labelCls = "block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5";
+    const inputCls = "w-full px-4 py-2.5 rounded-full border border-gray-200 bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm";
+    const labelCls = "block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5";
 
     // ── Quick action cards ──
-    const quickActions = [
-        { label: "Add Expense", icon: "add_circle", color: "text-red-600", bg: "bg-red-50", border: "border-red-100", action: () => setModal("expense") },
-        { label: "Add Income", icon: "savings", color: "text-green-600", bg: "bg-green-50", border: "border-green-100", action: () => setModal("income") },
-        { label: "Recurring", icon: "autorenew", color: "text-indigo-600", bg: "bg-indigo-50", border: "border-indigo-100", action: () => setModal("recurring") },
-        { label: "Bill Reminder", icon: "notifications", color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-100", action: () => setModal("bill") },
-        { label: "View Reports", icon: "bar_chart", color: "text-purple-600", bg: "bg-purple-50", border: "border-purple-100", action: () => navigate("/expenses") },
-        { label: "Settings", icon: "settings", color: "text-gray-600", bg: "bg-gray-50", border: "border-gray-200", action: () => navigate("/account-settings") },
+    const primaryActions = [
+        { label: "Add expense", detail: "Record new spending", icon: CircleMinus, image: expenseActionImage, action: () => setModal("expense") },
+        { label: "Add income", detail: "Record money received", icon: CirclePlus, image: incomeActionImage, action: () => setModal("income") },
+        { label: "View reports", detail: "Understand your trends", icon: FileChartColumn, image: reportsActionImage, action: () => navigate("/reports") },
+    ];
+
+    const secondaryActions = [
+        { label: "Recurring", icon: Repeat2, action: () => setModal("recurring") },
+        { label: "Bill reminder", icon: BellRing, action: () => setModal("bill") },
+        { label: "Settings", icon: Settings, action: () => navigate("/account-settings") },
     ];
 
     return (
@@ -275,7 +362,7 @@ const Dashboard = () => {
                                     {modal === "expense" ? "Add Expense" : modal === "income" ? "Add Income" : modal === "recurring" ? "Add Recurring" : "Add Bill Reminder"}
                                 </h2>
                             </div>
-                            <button onClick={closeModal} className="p-2 rounded-xl hover:bg-gray-100 text-gray-400 transition-colors">
+                            <button onClick={closeModal} className="p-2 rounded-full hover:bg-gray-100 text-gray-400 transition-colors">
                                 <span className="material-symbols-rounded">close</span>
                             </button>
                         </div>
@@ -287,16 +374,11 @@ const Dashboard = () => {
                                     <div><label className={labelCls}>Description *</label><input type="text" placeholder="e.g. Grocery shopping" value={description} onChange={e => setDescription(e.target.value)} className={inputCls} required /></div>
                                     <div>
                                         <label className={labelCls}>Amount *</label>
-                                        <div className="flex gap-2">
-                                            <select value={currency} onChange={e => setCurrency(e.target.value)} className="w-24 px-3 py-3 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                                {CURRENCIES.map(c => <option key={c}>{c}</option>)}
-                                            </select>
-                                            <input type="number" placeholder="0.00" value={amount} onChange={e => setAmount(e.target.value)} className={inputCls} step="0.01" required />
-                                        </div>
+                                        <input type="number" placeholder="0.00" value={amount} onChange={e => setAmount(e.target.value)} className={inputCls} step="0.01" required />
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div><label className={labelCls}>Category</label><input type="text" placeholder="e.g. Food, Bills" value={category} onChange={e => setCategory(e.target.value)} className={inputCls} /></div>
+                                    <CategorySelect type="expense" label="Category" value={category} onChange={setCategory} />
                                     <div><label className={labelCls}>Date *</label><input type="date" value={date} onChange={e => setDate(e.target.value)} className={inputCls} required /></div>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -304,10 +386,10 @@ const Dashboard = () => {
                                     <div><label className={labelCls}>Notes</label><input type="text" placeholder="Optional details" value={notes} onChange={e => setNotes(e.target.value)} className={inputCls} /></div>
                                 </div>
                                 <div className="flex gap-3 pt-2">
-                                    <button type="submit" className="flex-1 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2">
+                                    <button type="submit" className="flex-1 py-2.5 bg-red-500 hover:bg-red-600 text-white font-bold rounded-full transition-all flex items-center justify-center gap-2">
                                         <span className="material-symbols-rounded text-[18px]">add</span> Add Expense
                                     </button>
-                                    <button type="button" onClick={closeModal} className="px-5 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all">Cancel</button>
+                                    <button type="button" onClick={closeModal} className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-full transition-all">Cancel</button>
                                 </div>
                             </form>
                         )}
@@ -320,14 +402,14 @@ const Dashboard = () => {
                                     <div><label className={labelCls}>Amount *</label><input type="number" placeholder="0.00" value={incomeAmount} onChange={e => setIncomeAmount(e.target.value)} className={inputCls} step="0.01" required /></div>
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div><label className={labelCls}>Source</label><input type="text" placeholder="e.g. Salary, Freelance" value={incomeSource} onChange={e => setIncomeSource(e.target.value)} className={inputCls} /></div>
+                                    <CategorySelect type="income" label="Source" value={incomeSource} onChange={setIncomeSource} />
                                     <div><label className={labelCls}>Date *</label><input type="date" value={incomeDate} onChange={e => setIncomeDate(e.target.value)} className={inputCls} required /></div>
                                 </div>
                                 <div className="flex gap-3 pt-2">
-                                    <button type="submit" className="flex-1 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2">
+                                    <button type="submit" className="flex-1 py-2.5 bg-green-500 hover:bg-green-600 text-white font-bold rounded-full transition-all flex items-center justify-center gap-2">
                                         <span className="material-symbols-rounded text-[18px]">add</span> Add Income
                                     </button>
-                                    <button type="button" onClick={closeModal} className="px-5 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all">Cancel</button>
+                                    <button type="button" onClick={closeModal} className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-full transition-all">Cancel</button>
                                 </div>
                             </form>
                         )}
@@ -335,7 +417,7 @@ const Dashboard = () => {
                         {/* Recurring Form */}
                         {modal === "recurring" && (
                             <form onSubmit={addRecurring} className="space-y-4">
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div><label className={labelCls}>Type</label>
                                         <select value={rForm.type} onChange={e => setRForm({ ...rForm, type: e.target.value })} className={inputCls}>
                                             <option value="expense">Expense</option><option value="income">Income</option>
@@ -348,15 +430,16 @@ const Dashboard = () => {
                                     </div>
                                 </div>
                                 <div><label className={labelCls}>Description *</label><input placeholder="e.g. Netflix subscription" value={rForm.description} onChange={e => setRForm({ ...rForm, description: e.target.value })} className={inputCls} required /></div>
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div><label className={labelCls}>Amount *</label><input type="number" placeholder="0.00" value={rForm.amount} onChange={e => setRForm({ ...rForm, amount: e.target.value })} className={inputCls} required /></div>
                                     <div><label className={labelCls}>Next Due Date *</label><input type="date" value={rForm.nextDueDate} onChange={e => setRForm({ ...rForm, nextDueDate: e.target.value })} className={inputCls} required /></div>
                                 </div>
+                                <CategorySelect type={rForm.type === "income" ? "income" : "expense"} label="Category" value={rForm.category} onChange={(value) => setRForm({ ...rForm, category: value })} />
                                 <div className="flex gap-3 pt-2">
-                                    <button type="submit" className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2">
+                                    <button type="submit" className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-full transition-all flex items-center justify-center gap-2">
                                         <span className="material-symbols-rounded text-[18px]">save</span> Save Recurring
                                     </button>
-                                    <button type="button" onClick={closeModal} className="px-5 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all">Cancel</button>
+                                    <button type="button" onClick={closeModal} className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-full transition-all">Cancel</button>
                                 </div>
                             </form>
                         )}
@@ -364,19 +447,19 @@ const Dashboard = () => {
                         {/* Bill Form */}
                         {modal === "bill" && (
                             <form onSubmit={addBill} className="space-y-4">
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div><label className={labelCls}>Bill Name *</label><input placeholder="e.g. Electricity" value={bForm.name} onChange={e => setBForm({ ...bForm, name: e.target.value })} className={inputCls} required /></div>
                                     <div><label className={labelCls}>Amount *</label><input type="number" placeholder="0.00" value={bForm.amount} onChange={e => setBForm({ ...bForm, amount: e.target.value })} className={inputCls} required /></div>
                                 </div>
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div><label className={labelCls}>Due Day (1–31) *</label><input type="number" min="1" max="31" placeholder="e.g. 15" value={bForm.dueDay} onChange={e => setBForm({ ...bForm, dueDay: e.target.value })} className={inputCls} required /></div>
-                                    <div><label className={labelCls}>Category</label><input placeholder="e.g. Utilities" value={bForm.category} onChange={e => setBForm({ ...bForm, category: e.target.value })} className={inputCls} /></div>
+                                    <CategorySelect type="expense" label="Category" value={bForm.category} onChange={(value) => setBForm({ ...bForm, category: value })} />
                                 </div>
                                 <div className="flex gap-3 pt-2">
-                                    <button type="submit" className="flex-1 py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2">
+                                    <button type="submit" className="flex-1 py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-full transition-all flex items-center justify-center gap-2">
                                         <span className="material-symbols-rounded text-[18px]">save</span> Save Bill
                                     </button>
-                                    <button type="button" onClick={closeModal} className="px-5 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all">Cancel</button>
+                                    <button type="button" onClick={closeModal} className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-full transition-all">Cancel</button>
                                 </div>
                             </form>
                         )}
@@ -390,25 +473,25 @@ const Dashboard = () => {
                 {/* ── TOP HEADER ── */}
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <h1 className="text-2xl font-extrabold text-gray-900">Dashboard</h1>
-                        <p className="text-gray-500 text-sm mt-0.5 font-medium">Welcome back, {getDisplayName()}! 👋</p>
+                        <h1 className="font-light text-3xl text-slate-950">Dashboard</h1>
+                        <p className="mt-1 text-sm font-medium text-slate-500">Welcome back, {getDisplayName()}. Here is your money overview.</p>
                     </div>
-                    <div className="flex items-center gap-3" ref={profileRef}>
-                        <button onClick={() => setModal("expense")} className="flex items-center gap-2 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl text-sm transition-all shadow-sm">
-                            <span className="material-symbols-rounded text-[18px]">add</span> Add Expense
+                    <div className="flex w-full items-center gap-2 sm:w-auto sm:gap-3" ref={profileRef}>
+                        <button onClick={() => setModal("expense")} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-red-500 px-4 text-sm font-bold text-white shadow-sm transition-colors hover:bg-red-600 sm:flex-none sm:px-5">
+                            <CircleMinus className="h-4 w-4" /> Add Expense
                         </button>
-                        <button onClick={() => setModal("income")} className="flex items-center gap-2 px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl text-sm transition-all shadow-sm">
-                            <span className="material-symbols-rounded text-[18px]">add</span> Add Income
+                        <button onClick={() => setModal("income")} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-purple-600 px-4 text-sm font-bold text-white shadow-sm transition-colors hover:bg-purple-700 sm:flex-none sm:px-5">
+                            <CirclePlus className="h-4 w-4" /> Add Income
                         </button>
 
                         {/* Profile dropdown */}
                         <div className="relative">
                             <button
                                 onClick={() => setIsProfileOpen(p => !p)}
-                                className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm hover:bg-indigo-700 transition-colors"
+                                className="flex h-11 w-11 items-center justify-center rounded-full bg-purple-600 text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-purple-700"
                             >
                                 {user?.profilePictureUrl
-                                    ? <img src={user.profilePictureUrl} alt="" className="w-10 h-10 rounded-xl object-cover" />
+                                    ? <img src={user.profilePictureUrl} alt="" className="h-11 w-11 rounded-full object-cover" />
                                     : (getDisplayName().charAt(0).toUpperCase())}
                             </button>
                             {isProfileOpen && (
@@ -427,8 +510,8 @@ const Dashboard = () => {
                                         </button>
                                     ))}
                                     <div className="border-t border-gray-100 mt-1 pt-1">
-                                        <button onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 transition-colors">
-                                            <span className="material-symbols-rounded text-[18px]">logout</span> Sign Out
+                                        <button onClick={handleLogout} className="mx-2 flex w-[calc(100%-1rem)] items-center justify-center gap-2 rounded-full bg-red-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-red-700">
+                                            <span className="material-symbols-rounded text-[21px] leading-none" aria-hidden="true">toggle_on</span> Sign Out
                                         </button>
                                     </div>
                                 </div>
@@ -438,47 +521,71 @@ const Dashboard = () => {
                 </div>
 
                 {/* ── OVERVIEW CARDS ── */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {[
-                        { label: "Total Income", value: `${sym()}${totalIncome.toFixed(2)}`, icon: "trending_up", color: "text-green-600", bg: "bg-green-50", trend: "+12.5%" },
-                        { label: "Total Expenses", value: `${sym()}${totalExpenses.toFixed(2)}`, icon: "trending_down", color: "text-red-600", bg: "bg-red-50", trend: "+8.2%" },
-                        { label: "Net Balance", value: `${netBalance < 0 ? "-" : ""}${sym()}${Math.abs(netBalance).toFixed(2)}`, icon: "account_balance", color: netBalance >= 0 ? "text-blue-600" : "text-red-600", bg: netBalance >= 0 ? "bg-blue-50" : "bg-red-50", trend: "+15.7%" },
-                        { label: "Savings Rate", value: `${savingsRate.toFixed(1)}%`, icon: "savings", color: "text-purple-600", bg: "bg-purple-50", trend: "+3.1%" },
+                        { label: "Total income", value: `${sym()}${totalIncome.toFixed(2)}`, icon: TrendingUp, color: "text-emerald-600", bg: "bg-emerald-50", note: "Recorded income" },
+                        { label: "Total expenses", value: `${sym()}${totalExpenses.toFixed(2)}`, icon: TrendingDown, color: "text-red-600", bg: "bg-red-50", note: "Recorded spending" },
+                        { label: "Net balance", value: `${netBalance < 0 ? "-" : ""}${sym()}${Math.abs(netBalance).toFixed(2)}`, icon: Landmark, color: netBalance >= 0 ? "text-blue-600" : "text-red-600", bg: netBalance >= 0 ? "bg-blue-50" : "bg-red-50", note: "Current position" },
+                        { label: "Savings rate", value: `${savingsRate.toFixed(1)}%`, icon: PiggyBank, color: "text-purple-600", bg: "bg-purple-50", note: "Income retained" },
                     ].map(card => (
-                        <div key={card.label} className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                        <div key={card.label} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
                             <div className="flex items-center justify-between mb-3">
-                                <p className="text-xs font-bold text-gray-500 uppercase tracking-wide">{card.label}</p>
-                                <div className={`w-9 h-9 rounded-xl ${card.bg} flex items-center justify-center`}>
-                                    <span className={`material-symbols-rounded text-[20px] ${card.color}`}>{card.icon}</span>
+                                <p className="text-xs font-bold uppercase text-slate-500">{card.label}</p>
+                                <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${card.bg}`}>
+                                    <card.icon className={`h-4 w-4 ${card.color}`} />
                                 </div>
                             </div>
-                            <p className="text-2xl font-extrabold text-gray-900 mb-2">{card.value}</p>
-                            <span className="inline-flex items-center text-xs font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-lg">
-                                <span className="material-symbols-rounded text-[14px]">arrow_upward</span>{card.trend}
-                            </span>
+                            <p className="mb-2 text-2xl font-extrabold text-slate-950">{card.value}</p>
+                            <span className="text-xs font-semibold text-slate-400">{card.note}</span>
                         </div>
                     ))}
                 </div>
 
                 {/* ── QUICK ACTIONS ── */}
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                    <h2 className="text-base font-extrabold text-gray-900 mb-4">Quick Actions</h2>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                        {quickActions.map(action => (
-                            <button
-                                key={action.label}
-                                type="button"
-                                onClick={action.action}
-                                className={`flex flex-col items-center justify-center gap-2.5 p-4 rounded-2xl border ${action.border} ${action.bg} hover:shadow-md transition-all group`}
-                            >
-                                <div className={`w-10 h-10 rounded-xl ${action.bg} border ${action.border} flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                                    <span className={`material-symbols-rounded ${action.color}`}>{action.icon}</span>
-                                </div>
-                                <span className={`text-xs font-bold ${action.color} text-center leading-tight`}>{action.label}</span>
-                            </button>
-                        ))}
+                <section className="py-2">
+                    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <p className="text-xs font-bold uppercase text-purple-700">Money workspace</p>
+                            <h2 className="mt-1 font-light text-3xl text-slate-950">What would you like to do?</h2>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            {secondaryActions.map(action => {
+                                const Icon = action.icon;
+                                return (
+                                    <button key={action.label} type="button" onClick={action.action} className="inline-flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-slate-600 transition-colors hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700">
+                                        <Icon className="h-4 w-4" /> {action.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
-                </div>
+                    <div className="grid gap-4 lg:grid-cols-3">
+                        {primaryActions.map(action => {
+                            const Icon = action.icon;
+                            return (
+                                <button
+                                    key={action.label}
+                                    type="button"
+                                    onClick={action.action}
+                                    className="group relative aspect-square overflow-hidden rounded-none bg-slate-900 text-left shadow-sm transition-shadow hover:shadow-lg"
+                                >
+                                    <img src={action.image} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                    <span className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
+                                    <span className="absolute inset-x-0 bottom-0 p-6 text-white">
+                                        <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-full border border-white/70 bg-white/10 backdrop-blur"><Icon className="h-5 w-5" /></span>
+                                        <span className="flex items-end justify-between gap-4">
+                                            <span>
+                                                <span className="block font-light text-2xl">{action.label}</span>
+                                                <span className="mt-1 block text-xs font-bold uppercase text-white/80">{action.detail}</span>
+                                            </span>
+                                            <ArrowUpRight className="h-5 w-5 shrink-0 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+                                        </span>
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </section>
 
                 {/* ── CHARTS ROW ── */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -661,6 +768,7 @@ const Dashboard = () => {
                                 </div>
                             </div>
                         )}
+                        <MiniCalendar />
                     </div>
                 </div>
 
@@ -745,7 +853,7 @@ const Dashboard = () => {
                 </div>
 
                 {/* ── EXPORT REPORTS ── */}
-                <div className="bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-700 rounded-2xl p-6 shadow-lg">
+                <div className="bg-purple-600 rounded-none p-6 shadow-lg">
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div>
                             <h2 className="text-lg font-extrabold text-white mb-1">Export Reports</h2>
@@ -756,7 +864,7 @@ const Dashboard = () => {
                                 <button
                                     key={period}
                                     onClick={() => downloadPdf(period)}
-                                    className="flex items-center gap-2 px-4 py-2.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-xl text-sm transition-all border border-white/20"
+                                    className="flex items-center gap-2 px-4 py-2.5 bg-white/15 hover:bg-white/25 text-white font-bold rounded-full text-sm transition-all border border-white/20"
                                 >
                                     <span className="material-symbols-rounded text-[18px]">download</span>
                                     {period.charAt(0).toUpperCase() + period.slice(1)}

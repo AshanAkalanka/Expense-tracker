@@ -14,7 +14,7 @@ public class EmailService {
     public void sendPasswordResetEmail(String toEmail, String resetToken) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(toEmail);
-        message.setSubject("Password Reset Request - ExpenseTracker");
+        message.setSubject("Password Reset Request - SmartSpend");
         
         // In a real production app, this should link directly to a frontend reset page
         // Since we don't have a frontend reset page yet, we will just send the token.

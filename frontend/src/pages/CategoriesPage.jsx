@@ -4,31 +4,35 @@ import { useNavigate } from "react-router-dom";
 import { getCurrencySymbol } from "../utils/currency";
 import { motion } from "framer-motion";
 
-/* ── Default category config (icon, gradient, accent) ── */
+/* ── Default category config (icon, gradient, accent, image) ── */
 const CATEGORY_THEMES = {
-    Food:          { icon: "restaurant",        gradient: "from-orange-400 to-rose-400",     accent: "bg-orange-500",  light: "bg-orange-50  text-orange-600" },
-    Transport:     { icon: "directions_car",     gradient: "from-blue-400 to-cyan-400",       accent: "bg-blue-500",    light: "bg-blue-50    text-blue-600" },
-    Shopping:      { icon: "shopping_bag",        gradient: "from-pink-400 to-fuchsia-400",    accent: "bg-pink-500",    light: "bg-pink-50    text-pink-600" },
-    Bills:         { icon: "receipt_long",         gradient: "from-amber-400 to-yellow-400",    accent: "bg-amber-500",   light: "bg-amber-50   text-amber-600" },
-    Health:        { icon: "favorite",             gradient: "from-red-400 to-pink-400",        accent: "bg-red-500",     light: "bg-red-50     text-red-600" },
-    Entertainment: { icon: "movie",                gradient: "from-purple-400 to-violet-400",   accent: "bg-purple-500",  light: "bg-purple-50  text-purple-600" },
-    Education:     { icon: "school",               gradient: "from-indigo-400 to-blue-400",     accent: "bg-indigo-500",  light: "bg-indigo-50  text-indigo-600" },
-    Travel:        { icon: "flight",               gradient: "from-teal-400 to-emerald-400",    accent: "bg-teal-500",    light: "bg-teal-50    text-teal-600" },
-    Rent:          { icon: "home",                 gradient: "from-slate-400 to-gray-500",      accent: "bg-slate-500",   light: "bg-slate-50   text-slate-600" },
-    Utilities:     { icon: "bolt",                 gradient: "from-yellow-400 to-amber-500",    accent: "bg-yellow-500",  light: "bg-yellow-50  text-yellow-600" },
-    Insurance:     { icon: "shield",               gradient: "from-emerald-400 to-green-500",   accent: "bg-emerald-500", light: "bg-emerald-50 text-emerald-600" },
-    Groceries:     { icon: "local_grocery_store",   gradient: "from-lime-400 to-green-400",     accent: "bg-lime-500",    light: "bg-lime-50    text-lime-600" },
-    Subscription:  { icon: "subscriptions",         gradient: "from-violet-400 to-purple-500",  accent: "bg-violet-500",  light: "bg-violet-50  text-violet-600" },
-    Salary:        { icon: "payments",              gradient: "from-green-400 to-emerald-400",  accent: "bg-green-500",   light: "bg-green-50   text-green-600" },
-    Freelance:     { icon: "work",                  gradient: "from-sky-400 to-blue-400",       accent: "bg-sky-500",     light: "bg-sky-50     text-sky-600" },
-    Investment:    { icon: "trending_up",            gradient: "from-cyan-400 to-teal-400",     accent: "bg-cyan-500",    light: "bg-cyan-50    text-cyan-600" },
-    Gift:          { icon: "redeem",                 gradient: "from-rose-400 to-red-400",      accent: "bg-rose-500",    light: "bg-rose-50    text-rose-600" },
-    Other:         { icon: "more_horiz",             gradient: "from-gray-400 to-slate-400",    accent: "bg-gray-500",    light: "bg-gray-50    text-gray-600" },
+    Food:          { icon: "restaurant",        gradient: "from-orange-400 to-rose-400",     accent: "bg-orange-500",  light: "bg-orange-50  text-orange-600", image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=600&q=80" },
+    Transport:     { icon: "directions_car",     gradient: "from-blue-400 to-cyan-400",       accent: "bg-blue-500",    light: "bg-blue-50    text-blue-600", image: "https://images.unsplash.com/photo-1566296314736-6eaac1ca0cb9?w=600&q=80" },
+    Shopping:      { icon: "shopping_bag",        gradient: "from-pink-400 to-fuchsia-400",    accent: "bg-pink-500",    light: "bg-pink-50    text-pink-600", image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&q=80" },
+    Bills:         { icon: "receipt_long",         gradient: "from-amber-400 to-yellow-400",    accent: "bg-amber-500",   light: "bg-amber-50   text-amber-600", image: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&q=80" },
+    Health:        { icon: "favorite",             gradient: "from-red-400 to-pink-400",        accent: "bg-red-500",     light: "bg-red-50     text-red-600", image: "https://images.unsplash.com/photo-1494597564530-871f2b93ac55?w=600&q=80" },
+    Entertainment: { icon: "movie",                gradient: "from-purple-400 to-violet-400",   accent: "bg-purple-500",  light: "bg-purple-50  text-purple-600", image: "https://images.unsplash.com/photo-1717295248230-93ea71f48f92?w=600&q=80" },
+    Education:     { icon: "school",               gradient: "from-indigo-400 to-blue-400",     accent: "bg-indigo-500",  light: "bg-indigo-50  text-indigo-600", image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=600&q=80" },
+    Travel:        { icon: "flight",               gradient: "from-teal-400 to-emerald-400",    accent: "bg-teal-500",    light: "bg-teal-50    text-teal-600", image: "https://images.unsplash.com/photo-1552055568-e9943cd2a08f?w=600&q=80" },
+    Rent:          { icon: "home",                 gradient: "from-slate-400 to-gray-500",      accent: "bg-slate-500",   light: "bg-slate-50   text-slate-600", image: "https://images.unsplash.com/photo-1553729459-efe14ef6055d?w=600&q=80" },
+    Utilities:     { icon: "bolt",                 gradient: "from-yellow-400 to-amber-500",    accent: "bg-yellow-500",  light: "bg-yellow-50  text-yellow-600", image: "https://images.unsplash.com/photo-1644567103258-6da3857faab4?w=600&q=80" },
+    Insurance:     { icon: "shield",               gradient: "from-emerald-400 to-green-500",   accent: "bg-emerald-500", light: "bg-emerald-50 text-emerald-600", image: "https://images.unsplash.com/photo-1544717304-a2db4a7b16ee?w=600&q=80" },
+    Groceries:     { icon: "local_grocery_store",   gradient: "from-lime-400 to-green-400",     accent: "bg-lime-500",    light: "bg-lime-50    text-lime-600", image: "https://images.unsplash.com/photo-1628102491629-778571d893a3?w=600&q=80" },
+    Subscription:  { icon: "subscriptions",         gradient: "from-violet-400 to-purple-500",  accent: "bg-violet-500",  light: "bg-violet-50  text-violet-600", image: "https://images.unsplash.com/photo-1519451241324-20b4ea2c4220?w=600&q=80" },
+    Salary:        { icon: "payments",              gradient: "from-green-400 to-emerald-400",  accent: "bg-green-500",   light: "bg-green-50   text-green-600", image: "https://images.unsplash.com/photo-1518183214770-9cffbec72538?w=600&q=80" },
+    Freelance:     { icon: "work",                  gradient: "from-sky-400 to-blue-400",       accent: "bg-sky-500",     light: "bg-sky-50     text-sky-600", image: "https://images.unsplash.com/photo-1661961111247-e218f67d1cd2?w=600&q=80" },
+    Investment:    { icon: "trending_up",            gradient: "from-cyan-400 to-teal-400",     accent: "bg-cyan-500",    light: "bg-cyan-50    text-cyan-600", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&q=80" },
+    Gift:          { icon: "redeem",                 gradient: "from-rose-400 to-red-400",      accent: "bg-rose-500",    light: "bg-rose-50    text-rose-600", image: "https://images.unsplash.com/photo-1707944145479-12755f0434d8?w=600&q=80" },
+    Other:         { icon: "more_horiz",             gradient: "from-gray-400 to-slate-400",    accent: "bg-gray-500",    light: "bg-gray-50    text-gray-600", image: "https://images.unsplash.com/photo-1607853202273-797f1c22a38e?w=600&q=80" },
 };
 
-const DEFAULT_THEME = { icon: "category", gradient: "from-indigo-400 to-purple-400", accent: "bg-indigo-500", light: "bg-indigo-50 text-indigo-600" };
+const DEFAULT_THEME = { icon: "category", gradient: "from-indigo-400 to-purple-400", accent: "bg-indigo-500", light: "bg-indigo-50 text-indigo-600", image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&q=80" };
 
-const getTheme = (cat) => CATEGORY_THEMES[cat] || DEFAULT_THEME;
+const getTheme = (cat) => {
+    if (!cat) return DEFAULT_THEME;
+    const normalized = cat.charAt(0).toUpperCase() + cat.slice(1).toLowerCase();
+    return CATEGORY_THEMES[normalized] || CATEGORY_THEMES[cat] || DEFAULT_THEME;
+};
 
 /* ── Decorative SVG pattern for card backgrounds ── */
 const CardPattern = () => (
@@ -71,22 +75,39 @@ const CategoriesPage = () => {
     const categories = useMemo(() => {
         const map = {};
 
+        Object.keys(CATEGORY_THEMES).forEach(catName => {
+            const isIncome = ["Salary", "Freelance", "Investment", "Gift"].includes(catName);
+            map[catName] = { name: catName, total: 0, count: 0, type: isIncome ? "income" : "expense", lastDate: null };
+        });
+
         expenses.forEach((exp) => {
             const cat = exp.category || "Other";
-            if (!map[cat]) map[cat] = { name: cat, total: 0, count: 0, type: "expense", lastDate: null };
-            map[cat].total += parseFloat(exp.amount || 0);
-            map[cat].count += 1;
+            const normalized = cat.charAt(0).toUpperCase() + cat.slice(1).toLowerCase();
+            const mapKey = map[normalized] ? normalized : cat;
+
+            if (!map[mapKey]) map[mapKey] = { name: mapKey, total: 0, count: 0, type: "expense", lastDate: null };
+            
+            map[mapKey].total += parseFloat(exp.amount || 0);
+            map[mapKey].count += 1;
             const d = exp.date ? new Date(exp.date) : null;
-            if (d && (!map[cat].lastDate || d > map[cat].lastDate)) map[cat].lastDate = d;
+            if (d && (!map[mapKey].lastDate || d > map[mapKey].lastDate)) map[mapKey].lastDate = d;
         });
 
         incomes.forEach((inc) => {
             const cat = inc.source || "Other";
-            if (!map[cat]) map[cat] = { name: cat, total: 0, count: 0, type: "income", lastDate: null };
-            map[cat].total += parseFloat(inc.amount || 0);
-            map[cat].count += 1;
+            const normalized = cat.charAt(0).toUpperCase() + cat.slice(1).toLowerCase();
+            const mapKey = map[normalized] ? normalized : cat;
+
+            if (!map[mapKey]) {
+                map[mapKey] = { name: mapKey, total: 0, count: 0, type: "income", lastDate: null };
+            } else if (map[mapKey].count === 0 && map[mapKey].total === 0) {
+                map[mapKey].type = "income";
+            }
+            
+            map[mapKey].total += parseFloat(inc.amount || 0);
+            map[mapKey].count += 1;
             const d = inc.date ? new Date(inc.date) : null;
-            if (d && (!map[cat].lastDate || d > map[cat].lastDate)) map[cat].lastDate = d;
+            if (d && (!map[mapKey].lastDate || d > map[mapKey].lastDate)) map[mapKey].lastDate = d;
         });
 
         return Object.values(map).sort((a, b) => b.total - a.total);
@@ -184,70 +205,37 @@ const CategoriesPage = () => {
                                     className="group cursor-pointer"
                                     onClick={() => navigate("/expenses")}
                                 >
-                                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                                        {/* Card Image Area */}
-                                        <div className={`relative h-40 bg-gradient-to-br ${theme.gradient} overflow-hidden`}>
-                                            <CardPattern />
-
-                                            {/* Large Background Icon */}
-                                            <div className="absolute inset-0 flex items-center justify-center">
-                                                <span className="material-symbols-rounded text-white/20 text-[120px] group-hover:scale-110 transition-transform duration-500">
-                                                    {theme.icon}
-                                                </span>
+                                    <div className="relative h-[260px] bg-slate-900 rounded-none shadow-sm border border-slate-200 overflow-hidden">
+                                        <img src={theme.image} alt={cat.name} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
+                                        
+                                        {cat.lastDate && (
+                                            <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm rounded-xl px-2.5 py-1.5 shadow-sm">
+                                                <p className="text-[10px] font-bold text-gray-500 uppercase leading-none">{lastMonthStr}</p>
+                                                <p className="text-lg font-extrabold text-gray-900 leading-tight">{lastDayStr}</p>
                                             </div>
+                                        )}
+                                        
+                                        <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm rounded-full px-2.5 py-1 shadow-sm">
+                                            <span className="text-xs font-bold text-gray-700">{cat.count} txn{cat.count !== 1 ? "s" : ""}</span>
+                                        </div>
 
-                                            {/* Foreground Icon */}
-                                            <div className="absolute inset-0 flex items-center justify-center">
-                                                <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30 shadow-lg group-hover:scale-105 transition-transform duration-300">
-                                                    <span className="material-symbols-rounded text-white text-[32px]">
-                                                        {theme.icon}
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            {/* Date Badge (last transaction) */}
-                                            {cat.lastDate && (
-                                                <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm rounded-xl px-2.5 py-1.5 shadow-sm">
-                                                    <p className="text-[10px] font-bold text-gray-500 uppercase leading-none">{lastMonthStr}</p>
-                                                    <p className="text-lg font-extrabold text-gray-900 leading-tight">{lastDayStr}</p>
-                                                </div>
-                                            )}
-
-                                            {/* Transaction count badge */}
-                                            <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm rounded-full px-2.5 py-1 shadow-sm">
-                                                <span className="text-xs font-bold text-gray-700">{cat.count} txn{cat.count !== 1 ? "s" : ""}</span>
-                                            </div>
-
-                                            {/* Type badge */}
-                                            <div className="absolute bottom-3 right-3">
-                                                <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm shadow-sm ${
-                                                    cat.type === "income"
-                                                        ? "bg-green-500/80 text-white"
-                                                        : "bg-red-500/80 text-white"
+                                        <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                                            <div className="flex items-center gap-2 mb-1">
+                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider ${
+                                                    cat.type === "income" ? "bg-green-500 text-white" : "bg-red-500 text-white"
                                                 }`}>
                                                     {cat.type}
                                                 </span>
                                             </div>
+                                            <h3 className="text-2xl font-light mb-1 truncate">{cat.name}</h3>
+                                            <p className={`text-lg font-bold ${cat.type === "income" ? "text-green-400" : "text-red-400"}`}>
+                                                {cat.type === "income" ? "+" : "-"}{sym()}{cat.total.toFixed(2)}
+                                            </p>
                                         </div>
-
-                                        {/* Card Content */}
-                                        <div className="p-4">
-                                            <div className="flex items-center gap-2 mb-2">
-                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider ${theme.light}`}>
-                                                    {cat.type === "income" ? "Income" : "Expense"}
-                                                </span>
-                                            </div>
-                                            <h3 className="text-base font-extrabold text-gray-900 mb-1 group-hover:text-indigo-600 transition-colors">
-                                                {cat.name}
-                                            </h3>
-                                            <div className="flex items-center justify-between">
-                                                <p className={`text-lg font-bold ${cat.type === "income" ? "text-green-500" : "text-red-500"}`}>
-                                                    {cat.type === "income" ? "+" : "-"}{sym()}{cat.total.toFixed(2)}
-                                                </p>
-                                                <span className="material-symbols-rounded text-gray-300 text-[20px] group-hover:text-indigo-400 group-hover:translate-x-1 transition-all">
-                                                    arrow_forward
-                                                </span>
-                                            </div>
+                                        
+                                        <div className="absolute bottom-4 right-4 flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-white shadow-lg transition-transform group-hover:scale-110 border border-slate-700">
+                                            <span className="material-symbols-rounded text-[18px]">arrow_forward</span>
                                         </div>
                                     </div>
                                 </motion.div>

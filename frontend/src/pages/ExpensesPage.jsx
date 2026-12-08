@@ -1,11 +1,24 @@
 import React, { useEffect, useState, useMemo } from "react";
 import axios from "axios";
-import { FiPlus, FiTrash2, FiCalendar, FiTag, FiDollarSign, FiArrowLeft, FiFilter, FiSearch, FiSettings, FiFolder } from "react-icons/fi";
+import {
+    FiArrowDown,
+    FiArrowUp,
+    FiCalendar,
+    FiDollarSign,
+    FiFileText,
+    FiFolder,
+    FiHash,
+    FiMoreHorizontal,
+    FiRepeat,
+    FiSearch,
+    FiSettings,
+    FiTag,
+    FiTrash,
+    FiArrowLeft
+} from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import { getCurrencySymbol } from "../utils/currency";
-
-const EXPENSE_CATEGORIES = ["Food", "Transport", "Shopping", "Bills", "Health", "Entertainment", "Education", "Other"];
-const INCOME_SOURCES = ["Salary", "Freelance", "Investment", "Gift", "Other"];
+import CategorySelect from "../components/CategorySelect";
 
 const ExpensesPage = () => {
     const [transactions, setTransactions] = useState([]);
@@ -133,8 +146,10 @@ const ExpensesPage = () => {
     };
 
     const SortIcon = ({ field }) => {
-        if (sortField !== field) return <span className="ml-1 opacity-30">&#8597;</span>;
-        return <span className="ml-1 text-indigo-500">{sortDir === "asc" ? "↑" : "↓"}</span>;
+        if (sortField !== field) return <FiArrowUp className="h-3.5 w-3.5 text-slate-300" />;
+        return sortDir === "asc"
+            ? <FiArrowUp className="h-3.5 w-3.5 text-purple-600" />
+            : <FiArrowDown className="h-3.5 w-3.5 text-purple-600" />;
     };
 
     const derivedCategories = useMemo(() => {
@@ -190,8 +205,8 @@ const ExpensesPage = () => {
 
     const hasActiveFilters = search || filterType !== "All" || filterCategory !== "All" || filterDateFrom || filterDateTo || filterAmountMin !== "" || filterAmountMax !== "";
 
-    const inputCls = "w-full px-3 py-2 rounded-xl border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors text-sm";
-    const filterInputCls = "px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-800 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-colors w-full";
+    const inputCls = "w-full px-4 py-2.5 rounded-full border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors text-sm";
+    const filterInputCls = "px-4 py-2.5 rounded-full border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-800 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-colors w-full";
 
     const totalIncomes = filteredTransactions.filter(t => t._type === 'income').reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
     const totalExpenses = filteredTransactions.filter(t => t._type === 'expense').reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
@@ -199,13 +214,20 @@ const ExpensesPage = () => {
 
     return (
         <div className="min-h-screen bg-gray-50 dark:bg-slate-950 p-4 md:p-8 font-sans transition-colors duration-300">
-            <div className="max-w-7xl mx-auto space-y-6">
-
+            <div className="mx-auto w-full max-w-7xl pb-10">
                 {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-3xl font-extrabold text-gray-800 dark:text-white">All Transactions</h1>
-                        <p className="text-gray-500 dark:text-slate-400 mt-1 text-sm">
+                        <button
+                            type="button"
+                            onClick={() => navigate("/dashboard")}
+                            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition-colors hover:text-purple-700"
+                        >
+                            <FiArrowLeft className="h-4 w-4" />
+                            Dashboard
+                        </button>
+                        <h1 className="font-light text-3xl text-slate-950 dark:text-white">All Transactions</h1>
+                        <p className="mt-1 text-sm font-medium text-slate-500">
                             Review, edit, or delete your entire income and expense history.
                             {filteredTransactions.length !== transactions.length && (
                                 <span className="ml-2 text-indigo-500 font-semibold">
@@ -214,89 +236,83 @@ const ExpensesPage = () => {
                             )}
                         </p>
                     </div>
-                    <button
-                        type="button"
-                        onClick={() => navigate("/dashboard")}
-                        className="px-5 py-2.5 rounded-full bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-200 font-bold shadow-sm hover:bg-gray-50 dark:hover:bg-slate-700 transition flex items-center gap-2 text-sm"
-                    >
-                        Back to Dashboard
-                    </button>
                 </div>
 
                 {/* Search + Filter Bar */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-800 p-4 space-y-4">
-                    <div className="flex flex-col md:flex-row gap-3">
+                <div className="mb-6 flex flex-col gap-4">
+                    <div className="flex flex-col sm:flex-row gap-4 items-center">
                         {/* Search */}
-                        <div className="relative flex-1">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none text-sm"></span>
+                        <div className="relative flex-1 w-full">
+                            <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5" />
                             <input
                                 type="text"
-                                placeholder="Search description or category..."
+                                placeholder="Search transactions..."
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
-                                className={`${filterInputCls} pl-9`}
+                                className="w-full bg-gray-100 dark:bg-slate-800 border border-transparent hover:border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 text-base text-gray-800 dark:text-white placeholder-gray-500 rounded-full pl-12 pr-4 py-3.5 transition-all"
                             />
                         </div>
 
-                        {/* Type Dropdown */}
-                        <select
-                            value={filterType}
-                            onChange={e => setFilterType(e.target.value)}
-                            className={`${filterInputCls} md:w-40`}
-                        >
-                            <option value="All">All Types</option>
-                            <option value="Income">Income</option>
-                            <option value="Expense">Expense</option>
-                        </select>
+                        {/* Dropdowns */}
+                        <div className="flex items-center gap-3 w-full sm:w-auto">
+                            <select
+                                value={filterType}
+                                onChange={e => setFilterType(e.target.value)}
+                                className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-full px-4 py-2.5 text-sm font-semibold text-gray-600 dark:text-slate-300 focus:ring-2 focus:ring-indigo-400 outline-none cursor-pointer"
+                            >
+                                <option value="All">All Types</option>
+                                <option value="Income">Income</option>
+                                <option value="Expense">Expense</option>
+                            </select>
 
-                        {/* Category Dropdown */}
-                        <select
-                            value={filterCategory}
-                            onChange={e => setFilterCategory(e.target.value)}
-                            className={`${filterInputCls} md:w-44`}
-                        >
-                            {derivedCategories.map(c => <option key={c} value={c}>{c === "All" ? "All Categories" : c}</option>)}
-                        </select>
+                            <select
+                                value={filterCategory}
+                                onChange={e => setFilterCategory(e.target.value)}
+                                className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-full px-4 py-2.5 text-sm font-semibold text-gray-600 dark:text-slate-300 focus:ring-2 focus:ring-indigo-400 outline-none cursor-pointer max-w-[150px]"
+                            >
+                                {derivedCategories.map(c => <option key={c} value={c}>{c === "All" ? "All Categories" : c}</option>)}
+                            </select>
 
-                        {/* Toggle advanced filters */}
-                        <button
-                            type="button"
-                            onClick={() => setShowFilters(f => !f)}
-                            className={`px-4 py-2 rounded-xl border text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${showFilters ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400" : "border-gray-200 dark:border-slate-700 text-gray-600 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700"}`}
-                        >
-                            <FiSettings className="w-4 h-4"/> More Filters {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-indigo-500 inline-block" />}
-                        </button>
-
-                        {hasActiveFilters && (
                             <button
                                 type="button"
-                                onClick={clearFilters}
-                                className="px-4 py-2 rounded-xl border border-red-200 dark:border-red-500/30 text-red-500 bg-red-50 dark:bg-red-500/10 text-sm font-semibold hover:bg-red-100 dark:hover:bg-red-500/20 transition-colors whitespace-nowrap"
+                                onClick={() => setShowFilters(f => !f)}
+                                className={`p-3 rounded-full transition-colors border ${showFilters ? "bg-indigo-100 border-indigo-200 dark:bg-indigo-500/20 text-indigo-600" : "bg-white border-gray-200 text-gray-500 hover:text-gray-700 hover:bg-gray-50 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-400"}`}
                             >
-                                ✕ Clear All
+                                <FiSettings className="w-4 h-4"/>
                             </button>
-                        )}
+                        </div>
                     </div>
 
                     {/* Advanced Filters Panel */}
                     {showFilters && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-gray-100 dark:border-slate-800">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-5 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-800">
                             <div>
-                                <label className="block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1 uppercase tracking-wide">Date From</label>
+                                <label className="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Date From</label>
                                 <input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)} className={filterInputCls} />
                             </div>
                             <div>
-                                <label className="block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1 uppercase tracking-wide">Date To</label>
+                                <label className="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Date To</label>
                                 <input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)} className={filterInputCls} />
                             </div>
                             <div>
-                                <label className="block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1 uppercase tracking-wide">Min Amount ($)</label>
+                                <label className="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Min Amount ($)</label>
                                 <input type="number" min="0" step="0.01" placeholder="0.00" value={filterAmountMin} onChange={e => setFilterAmountMin(e.target.value)} className={filterInputCls} />
                             </div>
                             <div>
-                                <label className="block text-xs font-semibold text-gray-500 dark:text-slate-400 mb-1 uppercase tracking-wide">Max Amount ($)</label>
+                                <label className="block text-[10px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Max Amount ($)</label>
                                 <input type="number" min="0" step="0.01" placeholder="9999.99" value={filterAmountMax} onChange={e => setFilterAmountMax(e.target.value)} className={filterInputCls} />
                             </div>
+                            {hasActiveFilters && (
+                                <div className="lg:col-span-4 flex justify-end">
+                                    <button
+                                        type="button"
+                                        onClick={clearFilters}
+                                        className="px-4 py-2 rounded-full text-red-500 bg-red-50 dark:bg-red-500/10 text-xs font-bold hover:bg-red-100 dark:hover:bg-red-500/20 transition-colors"
+                                    >
+                                        Clear All Filters
+                                    </button>
+                                </div>
+                            )}
                         </div>
                     )}
                 </div>
@@ -307,23 +323,27 @@ const ExpensesPage = () => {
                         <table className="w-full text-left border-collapse min-w-[700px]">
                             <thead>
                                 <tr className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-800">
-                                    <th className="py-4 px-6 text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider">#</th>
+                                    <th className="py-4 px-6 text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider">
+                                        <span className="inline-flex items-center gap-2"><FiHash className="h-4 w-4 text-purple-500" /><span>#</span></span>
+                                    </th>
                                     <th className="py-4 px-6 text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer select-none hover:text-indigo-500 transition-colors" onClick={() => toggleSort("_type")}>
-                                        Type <SortIcon field="_type" />
+                                        <span className="inline-flex items-center gap-2"><FiRepeat className="h-4 w-4 text-purple-500" />Type <SortIcon field="_type" /></span>
                                     </th>
                                     <th className="py-4 px-6 text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer select-none hover:text-indigo-500 transition-colors" onClick={() => toggleSort("description")}>
-                                        Description <SortIcon field="description" />
+                                        <span className="inline-flex items-center gap-2"><FiFileText className="h-4 w-4 text-purple-500" />Description <SortIcon field="description" /></span>
                                     </th>
                                     <th className="py-4 px-6 text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer select-none hover:text-indigo-500 transition-colors" onClick={() => toggleSort("category")}>
-                                        Category <SortIcon field="category" />
+                                        <span className="inline-flex items-center gap-2"><FiTag className="h-4 w-4 text-purple-500" />Category <SortIcon field="category" /></span>
                                     </th>
                                     <th className="py-4 px-6 text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer select-none hover:text-indigo-500 transition-colors" onClick={() => toggleSort("amount")}>
-                                        Amount <SortIcon field="amount" />
+                                        <span className="inline-flex items-center gap-2"><FiDollarSign className="h-4 w-4 text-purple-500" />Amount <SortIcon field="amount" /></span>
                                     </th>
                                     <th className="py-4 px-6 text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer select-none hover:text-indigo-500 transition-colors" onClick={() => toggleSort("date")}>
-                                        Date <SortIcon field="date" />
+                                        <span className="inline-flex items-center gap-2"><FiCalendar className="h-4 w-4 text-purple-500" />Date <SortIcon field="date" /></span>
                                     </th>
-                                    <th className="py-4 px-6 text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider text-right">Actions</th>
+                                    <th className="py-4 px-6 text-xs font-bold text-gray-500 dark:text-slate-400 uppercase tracking-wider text-right">
+                                        <span className="inline-flex w-full items-center justify-end gap-2"><FiMoreHorizontal className="h-4 w-4 text-purple-500" />Actions</span>
+                                    </th>
                                 </tr>
                             </thead>
 
@@ -356,13 +376,13 @@ const ExpensesPage = () => {
 
                                         <td className="py-4 px-6 text-sm">
                                             {editingId === tx.id && editingType === tx._type ? (
-                                                <select
+                                                <CategorySelect
+                                                    type={tx._type === "expense" ? "expense" : "income"}
                                                     value={editForm.category}
-                                                    onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
-                                                    className={inputCls}
-                                                >
-                                                    {tx._type === 'expense' ? EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>) : INCOME_SOURCES.map(s => <option key={s} value={s}>{s}</option>)}
-                                                </select>
+                                                    onChange={(value) => setEditForm({ ...editForm, category: value })}
+                                                    additionalCategories={derivedCategories.filter((item) => item !== "All")}
+                                                    className="min-w-56"
+                                                />
                                             ) : (
                                                 <span className="inline-flex items-center text-xs font-medium text-gray-500 dark:text-slate-400">
                                                     {tx.category || "Uncategorized"}
@@ -401,17 +421,21 @@ const ExpensesPage = () => {
                                             )}
                                         </td>
 
-                                        <td className="py-4 px-6 text-right space-x-2">
+                                        <td className="py-4 px-6 text-right space-x-3 whitespace-nowrap">
                                             {editingId === tx.id && editingType === tx._type ? (
-                                                <>
-                                                    <button onClick={() => saveEdit(tx.id)} className="px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white text-xs font-bold rounded-lg transition-colors">Save</button>
-                                                    <button onClick={cancelEdit} className="px-3 py-1.5 bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-200 text-xs font-bold rounded-lg transition-colors">Cancel</button>
-                                                </>
+                                                <div className="flex items-center justify-end gap-2">
+                                                    <button onClick={() => saveEdit(tx.id)} className="p-1.5 bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-500/20 dark:text-green-400 rounded-full transition-colors"><FiArrowUp className="w-4 h-4 rotate-90" /></button>
+                                                    <button onClick={cancelEdit} className="p-1.5 bg-gray-100 text-gray-500 hover:bg-gray-200 dark:bg-slate-800 dark:text-slate-400 rounded-full transition-colors"><FiRepeat className="w-4 h-4 rotate-45" /></button>
+                                                </div>
                                             ) : (
-                                                <>
-                                                    <button onClick={() => startEdit(tx)} className="px-3 py-1.5 text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 text-sm font-semibold transition-colors">Edit</button>
-                                                    <button onClick={() => deleteTransaction(tx.id, tx._type)} className="px-3 py-1.5 text-red-500 hover:text-red-700 dark:hover:text-red-400 text-sm font-semibold transition-colors">Delete</button>
-                                                </>
+                                                <div className="flex items-center justify-end gap-3 transition-opacity">
+                                                    <button onClick={() => startEdit(tx)} className="p-1.5 rounded-full text-slate-400 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-400 transition-colors">
+                                                        <FiSettings className="w-4 h-4" />
+                                                    </button>
+                                                    <button onClick={() => deleteTransaction(tx.id, tx._type)} className="p-1.5 rounded-full text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400 transition-colors">
+                                                        <FiTrash className="w-4 h-4" />
+                                                    </button>
+                                                </div>
                                             )}
                                         </td>
                                     </tr>

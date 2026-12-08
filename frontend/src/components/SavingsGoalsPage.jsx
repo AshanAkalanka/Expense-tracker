@@ -3,7 +3,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { getCurrencySymbol } from "../utils/currency";
 import { motion } from "framer-motion";
-import { FiArrowLeft, FiPlus, FiTrash2, FiTrendingUp, FiTarget, FiPlusCircle, FiCheckCircle } from "react-icons/fi";
+import { FiArrowLeft, FiPlus, FiTrash2, FiTrendingUp, FiTarget} from "react-icons/fi";
 
 import { FaHome, FaCarAlt, FaPlane, FaLaptop, FaMobileAlt, FaGraduationCap, FaRing, FaUmbrellaBeach, FaPills, FaDumbbell, FaGuitar, FaCamera } from "react-icons/fa";
 
@@ -89,24 +89,30 @@ const SavingsGoalsPage = () => {
 
     return (
         <div className="min-h-screen bg-gray-50 dark:bg-slate-950 font-sans transition-colors duration-300">
-            <nav className="bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800 shadow-sm sticky top-0 z-40">
-                <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <button onClick={() => navigate("/dashboard")} className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
-                            <FiArrowLeft className="w-5 h-5 text-gray-600 dark:text-slate-300" />
+            <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+                <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/dashboard")}
+                            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition-colors hover:text-purple-700"
+                        >
+                            <FiArrowLeft className="h-4 w-4" />
+                            Dashboard
                         </button>
-                        <span className="text-xl font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
+                        <h1 className="font-light text-3xl text-slate-950 dark:text-white flex items-center gap-3">
                             <FiTarget className="text-indigo-500" /> Savings Goals
-                        </span>
+                        </h1>
+                        <p className="mt-1 text-sm font-medium text-slate-500">Track and manage your savings goals.</p>
                     </div>
                     <button onClick={() => setShowForm(!showForm)}
-                        className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-full shadow text-sm flex items-center gap-2 transition-all">
-                        <FiPlus /> New Goal
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-indigo-600 px-5 text-sm font-bold text-white shadow-sm transition-all hover:bg-indigo-700"
+                    >
+                        <FiPlus className="h-4 w-4" /> New Goal
                     </button>
                 </div>
-            </nav>
 
-            <div className="max-w-5xl mx-auto px-4 md:px-6 py-8 space-y-8">
+                <div className="space-y-8">
                 {/* Create form */}
                 {showForm && (
                     <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} className={`${card} p-6`}>
@@ -192,7 +198,7 @@ const SavingsGoalsPage = () => {
                                     {addFundsId === g.id ? (
                                         <div className="mt-4 flex gap-2 w-full">
                                             <input type="number" value={addAmount} onChange={e => setAddAmount(e.target.value)} placeholder="Amount" min="0" step="0.01"
-                                                className="flex-1 text-sm px-3 py-2 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-green-500" />
+                                                className="flex-1 min-w-0 text-sm px-3 py-2 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-green-500" />
                                             <button onClick={() => handleAddFunds(g.id, g.savedAmount)} className="px-3 py-2 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl text-sm transition-all">+</button>
                                             <button onClick={() => setAddFundsId(null)} className="px-3 py-2 bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-slate-200 rounded-xl text-sm">✕</button>
                                         </div>
@@ -208,6 +214,7 @@ const SavingsGoalsPage = () => {
                     </div>
                 )}
             </div>
+        </div>
         </div>
     );
 };

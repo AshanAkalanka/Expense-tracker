@@ -1,6 +1,22 @@
 import React, { useMemo, useState } from "react";
 import axios from "axios";
-import { useNavigate, Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import {
+    AlertCircle,
+    ArrowRight,
+    Check,
+    CheckCircle2,
+    Circle,
+    Eye,
+    EyeOff,
+    KeyRound,
+    Mail,
+    ShieldCheck,
+    UserPlus,
+    UserRound
+} from "lucide-react";
+
+const authImage = "https://images.unsplash.com/photo-1625225233840-695456021cde?auto=format&fit=crop&w=1920&q=80";
 
 export default function Register() {
     const [formData, setFormData] = useState({
@@ -11,53 +27,50 @@ export default function Register() {
         firstName: "",
         lastName: "",
     });
-
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
-
     const navigate = useNavigate();
 
     const checkPasswordStrength = (password) => {
         let strength = 0;
-        if (password.length >= 8) strength++;
-        if (/[A-Z]/.test(password)) strength++;
-        if (/[a-z]/.test(password)) strength++;
-        if (/[0-9]/.test(password)) strength++;
-        if (/[^A-Za-z0-9]/.test(password)) strength++;
+        if (password.length >= 8) strength += 1;
+        if (/[A-Z]/.test(password)) strength += 1;
+        if (/[a-z]/.test(password)) strength += 1;
+        if (/[0-9]/.test(password)) strength += 1;
+        if (/[^A-Za-z0-9]/.test(password)) strength += 1;
         return strength;
     };
 
     const passwordStrength = useMemo(() => checkPasswordStrength(formData.password), [formData.password]);
-
     const passwordRequirements = useMemo(() => [
-        { label: "At least 8 characters", met: formData.password.length >= 8 },
-        { label: "Uppercase letter", met: /[A-Z]/.test(formData.password) },
-        { label: "Lowercase letter", met: /[a-z]/.test(formData.password) },
+        { label: "8+ characters", met: formData.password.length >= 8 },
+        { label: "Uppercase", met: /[A-Z]/.test(formData.password) },
+        { label: "Lowercase", met: /[a-z]/.test(formData.password) },
         { label: "Number", met: /[0-9]/.test(formData.password) },
-        { label: "Special character", met: /[^A-Za-z0-9]/.test(formData.password) },
+        { label: "Symbol", met: /[^A-Za-z0-9]/.test(formData.password) },
     ], [formData.password]);
 
     const strengthLabel = () => {
-        if (!formData.password) return { text: "", color: "" };
-        if (passwordStrength <= 2) return { text: "Weak", color: "text-red-500" };
-        if (passwordStrength === 3) return { text: "Fair", color: "text-orange-500" };
-        if (passwordStrength === 4) return { text: "Good", color: "text-blue-500" };
-        return { text: "Strong", color: "text-green-500" };
+        if (!formData.password) return { text: "", color: "text-slate-400" };
+        if (passwordStrength <= 2) return { text: "Weak", color: "text-red-600" };
+        if (passwordStrength === 3) return { text: "Fair", color: "text-amber-600" };
+        if (passwordStrength === 4) return { text: "Good", color: "text-blue-600" };
+        return { text: "Strong", color: "text-emerald-600" };
     };
 
     const strengthBarColor = () => {
         if (passwordStrength <= 2) return "bg-red-500";
-        if (passwordStrength === 3) return "bg-orange-500";
+        if (passwordStrength === 3) return "bg-amber-500";
         if (passwordStrength === 4) return "bg-blue-500";
-        return "bg-green-500";
+        return "bg-emerald-500";
     };
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
+    const handleChange = (event) => {
+        const { name, value } = event.target;
+        setFormData((previous) => ({ ...previous, [name]: value }));
     };
 
     const validateForm = () => {
@@ -66,8 +79,7 @@ export default function Register() {
             setError("Please fill in all required fields.");
             return false;
         }
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             setError("Please enter a valid email address.");
             return false;
         }
@@ -82,8 +94,8 @@ export default function Register() {
         return true;
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    const handleSubmit = async (event) => {
+        event.preventDefault();
         setError("");
         setSuccess("");
         if (!validateForm()) return;
@@ -96,190 +108,112 @@ export default function Register() {
                 firstName: formData.firstName,
                 lastName: formData.lastName,
             });
-            setSuccess("Registration successful! Redirecting to login...");
+            setSuccess("Registration successful. Redirecting to login...");
             setTimeout(() => navigate("/login"), 1600);
-        } catch (err) {
-            setError(err.response?.data?.message || "Registration failed. Please try again.");
+        } catch (requestError) {
+            setError(requestError.response?.data?.message || "Registration failed. Please try again.");
         } finally {
             setIsLoading(false);
         }
     };
 
     const mismatch = formData.confirmPassword && formData.password !== formData.confirmPassword;
-
-    const inputCls = "w-full px-4 py-3 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all placeholder:text-gray-400";
-    const labelCls = "block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2";
-    const sl = strengthLabel();
+    const inputClass = "h-11 w-full rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-purple-500 focus:ring-4 focus:ring-purple-100";
+    const labelClass = "mb-2 block text-sm font-bold text-slate-700";
+    const strength = strengthLabel();
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
-            {/* Header */}
-            <div className="px-6 py-4 flex items-center justify-between">
-                <Link to="/" className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center">
-                        <span className="material-symbols-rounded text-white text-[18px]">account_balance_wallet</span>
+        <div className="min-h-screen bg-white font-sans lg:grid lg:grid-cols-[1.05fr_0.95fr]">
+            <aside className="relative hidden h-screen overflow-hidden lg:sticky lg:top-0 lg:block">
+                <img src={authImage} alt="Personal budgeting and savings workspace" className="absolute inset-0 h-full w-full object-cover" />
+                <div className="absolute inset-0 bg-slate-950/45" />
+                <div className="relative z-10 flex h-full flex-col justify-between p-10 xl:p-14">
+                    <Link to="/" className="inline-flex w-fit items-center gap-3 text-white">
+                        <img src="/logo.png" alt="SmartSpend logo" className="h-11 w-11 shrink-0 rounded-lg object-contain bg-white p-1" />
+                        <span className="text-xl font-extrabold">SmartSpend</span>
+                    </Link>
+                    <div className="max-w-xl pb-8">
+                        <p className="text-xs font-extrabold uppercase tracking-widest text-purple-200">Free personal finance workspace</p>
+                        <h2 className="mt-4 font-light text-4xl leading-tight text-white xl:text-5xl">Start building better money habits today.</h2>
+                        <div className="mt-8 space-y-3 text-sm font-bold text-white">
+                            <p className="flex items-center gap-3"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/90 text-emerald-600"><Check className="h-4 w-4" /></span> Track income, spending, bills, and goals</p>
+                            <p className="flex items-center gap-3"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/90 text-blue-600"><Check className="h-4 w-4" /></span> Create custom categories and budgets</p>
+                            <p className="flex items-center gap-3"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/90 text-purple-600"><ShieldCheck className="h-4 w-4" /></span> Secure account access</p>
+                        </div>
                     </div>
-                    <span className="text-lg font-extrabold text-gray-900 tracking-tight">ExpenseTracker</span>
-                </Link>
-                <Link to="/login" className="text-sm font-bold text-indigo-600 hover:text-indigo-700 transition-colors">
-                    Already have an account? Sign in →
-                </Link>
-            </div>
+                </div>
+            </aside>
 
-            {/* Main */}
-            <main className="flex-1 flex items-center justify-center px-4 py-8">
-                <div className="w-full max-w-lg">
-                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-                        {/* Heading */}
-                        <div className="flex items-center gap-4 mb-8">
-                            <div className="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center">
-                                <span className="material-symbols-rounded text-indigo-600">person_add</span>
-                            </div>
-                            <div>
-                                <h1 className="text-2xl font-extrabold text-gray-900">Create account</h1>
-                                <p className="text-sm text-gray-500 font-medium">Fill your details to get started</p>
-                            </div>
+            <section className="flex min-h-screen flex-col bg-white">
+                <header className="flex h-20 items-center justify-between border-b border-slate-100 px-5 sm:px-8 lg:justify-end">
+                    <Link to="/" className="inline-flex items-center gap-2 lg:hidden">
+                        <img src="/logo.png" alt="SmartSpend logo" className="h-9 w-9 shrink-0 rounded-lg object-contain bg-white p-1" />
+                        <span className="font-extrabold text-slate-950">SmartSpend</span>
+                    </Link>
+                    <Link to="/login" className="inline-flex items-center gap-1.5 text-sm font-bold text-purple-700 hover:text-purple-800">Sign in <ArrowRight className="h-4 w-4" /></Link>
+                </header>
+
+                <main className="flex flex-1 justify-center px-5 py-10 sm:px-8 lg:py-12">
+                    <div className="w-full max-w-lg">
+                        <div className="mb-7">
+                            <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-lg bg-purple-50 text-purple-700"><UserPlus className="h-5 w-5" /></span>
+                            <h1 className="font-light text-3xl text-slate-950">Create your account</h1>
+                            <p className="mt-2 text-sm font-medium text-slate-500">Set up your free personal finance workspace.</p>
                         </div>
 
-                        {/* Messages */}
-                        {success && (
-                            <div className="flex items-center gap-3 bg-green-50 border border-green-100 text-green-700 px-4 py-3 rounded-xl mb-6 text-sm font-semibold">
-                                <span className="material-symbols-rounded text-[20px]">check_circle</span>
-                                {success}
-                            </div>
-                        )}
-                        {error && (
-                            <div className="flex items-center gap-3 bg-red-50 border border-red-100 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm font-semibold">
-                                <span className="material-symbols-rounded text-[20px]">error</span>
-                                {error}
-                            </div>
-                        )}
+                        {success && <div className="mb-5 flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />{success}</div>}
+                        {error && <div className="mb-5 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>}
 
-                        <form onSubmit={handleSubmit} className="space-y-5">
-                            {/* Names */}
-                            <div className="grid grid-cols-2 gap-4">
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label className={labelCls}>First name</label>
-                                    <input
-                                        className={inputCls}
-                                        type="text"
-                                        name="firstName"
-                                        value={formData.firstName}
-                                        onChange={handleChange}
-                                        placeholder="First name"
-                                        disabled={isLoading}
-                                        autoComplete="given-name"
-                                    />
+                                    <label className={labelClass}>First name</label>
+                                    <input className={`${inputClass} px-3.5`} type="text" name="firstName" value={formData.firstName} onChange={handleChange} placeholder="First name" disabled={isLoading} autoComplete="given-name" />
                                 </div>
                                 <div>
-                                    <label className={labelCls}>Last name</label>
-                                    <input
-                                        className={inputCls}
-                                        type="text"
-                                        name="lastName"
-                                        value={formData.lastName}
-                                        onChange={handleChange}
-                                        placeholder="Last name"
-                                        disabled={isLoading}
-                                        autoComplete="family-name"
-                                    />
+                                    <label className={labelClass}>Last name</label>
+                                    <input className={`${inputClass} px-3.5`} type="text" name="lastName" value={formData.lastName} onChange={handleChange} placeholder="Last name" disabled={isLoading} autoComplete="family-name" />
                                 </div>
                             </div>
 
-                            {/* Username */}
                             <div>
-                                <label className={labelCls}>Username *</label>
+                                <label className={labelClass}>Username *</label>
                                 <div className="relative">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                                        <span className="material-symbols-rounded text-[20px]">person</span>
-                                    </span>
-                                    <input
-                                        className={inputCls + " pl-10"}
-                                        type="text"
-                                        name="username"
-                                        value={formData.username}
-                                        onChange={handleChange}
-                                        placeholder="Choose a username"
-                                        disabled={isLoading}
-                                        required
-                                        autoComplete="username"
-                                    />
+                                    <UserRound className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                    <input className={`${inputClass} pl-11 pr-3.5`} type="text" name="username" value={formData.username} onChange={handleChange} placeholder="Choose a username" disabled={isLoading} required autoComplete="username" />
                                 </div>
                             </div>
 
-                            {/* Email */}
                             <div>
-                                <label className={labelCls}>Email *</label>
+                                <label className={labelClass}>Email address *</label>
                                 <div className="relative">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                                        <span className="material-symbols-rounded text-[20px]">mail</span>
-                                    </span>
-                                    <input
-                                        className={inputCls + " pl-10"}
-                                        type="email"
-                                        name="email"
-                                        value={formData.email}
-                                        onChange={handleChange}
-                                        placeholder="you@example.com"
-                                        disabled={isLoading}
-                                        required
-                                        autoComplete="email"
-                                    />
+                                    <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                    <input className={`${inputClass} pl-11 pr-3.5`} type="email" name="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" disabled={isLoading} required autoComplete="email" />
                                 </div>
                             </div>
 
-                            {/* Password */}
                             <div>
-                                <label className={labelCls}>Password *</label>
+                                <label className={labelClass}>Password *</label>
                                 <div className="relative">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                                        <span className="material-symbols-rounded text-[20px]">lock</span>
-                                    </span>
-                                    <input
-                                        className={inputCls + " pl-10 pr-12"}
-                                        type={showPassword ? "text" : "password"}
-                                        name="password"
-                                        value={formData.password}
-                                        onChange={handleChange}
-                                        placeholder="Create a strong password"
-                                        disabled={isLoading}
-                                        required
-                                        autoComplete="new-password"
-                                    />
-                                    <button
-                                        type="button"
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-                                        onClick={() => setShowPassword((s) => !s)}
-                                        aria-label={showPassword ? "Hide password" : "Show password"}
-                                    >
-                                        <span className="material-symbols-rounded text-[20px]">
-                                            {showPassword ? "visibility_off" : "visibility"}
-                                        </span>
-                                    </button>
+                                    <KeyRound className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                    <input className={`${inputClass} pl-11 pr-11`} type={showPassword ? "text" : "password"} name="password" value={formData.password} onChange={handleChange} placeholder="Create a strong password" disabled={isLoading} required autoComplete="new-password" />
+                                    <button type="button" className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-purple-700" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
                                 </div>
 
-                                {/* Strength meter */}
                                 {formData.password && (
-                                    <div className="mt-3 space-y-2">
-                                        <div className="flex items-center justify-between">
-                                            <span className="text-xs font-semibold text-gray-400">Password strength</span>
-                                            <span className={`text-xs font-bold ${sl.color}`}>{sl.text}</span>
+                                    <div className="mt-3 rounded-lg bg-slate-50 p-3">
+                                        <div className="flex items-center justify-between text-xs font-bold">
+                                            <span className="text-slate-500">Password strength</span>
+                                            <span className={strength.color}>{strength.text}</span>
                                         </div>
-                                        <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                                            <div
-                                                className={`h-1.5 rounded-full transition-all duration-300 ${strengthBarColor()}`}
-                                                style={{ width: `${(passwordStrength / 5) * 100}%` }}
-                                            />
+                                        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
+                                            <div className={`h-full rounded-full transition-all ${strengthBarColor()}`} style={{ width: `${(passwordStrength / 5) * 100}%` }} />
                                         </div>
-                                        <div className="grid grid-cols-2 gap-1 pt-1">
-                                            {passwordRequirements.map((req) => (
-                                                <div key={req.label} className="flex items-center gap-1.5">
-                                                    <span className={`material-symbols-rounded text-[14px] ${req.met ? "text-green-500" : "text-gray-300"}`}>
-                                                        {req.met ? "check_circle" : "circle"}
-                                                    </span>
-                                                    <span className={`text-xs font-medium ${req.met ? "text-green-600" : "text-gray-400"}`}>
-                                                        {req.label}
-                                                    </span>
+                                        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                                            {passwordRequirements.map((requirement) => (
+                                                <div key={requirement.label} className={`flex items-center gap-1.5 text-[11px] font-semibold ${requirement.met ? "text-emerald-700" : "text-slate-400"}`}>
+                                                    {requirement.met ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
+                                                    {requirement.label}
                                                 </div>
                                             ))}
                                         </div>
@@ -287,75 +221,28 @@ export default function Register() {
                                 )}
                             </div>
 
-                            {/* Confirm password */}
                             <div>
-                                <label className={labelCls}>Confirm password *</label>
+                                <label className={labelClass}>Confirm password *</label>
                                 <div className="relative">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                                        <span className="material-symbols-rounded text-[20px]">lock</span>
-                                    </span>
-                                    <input
-                                        className={`${inputCls} pl-10 pr-12 ${mismatch ? "border-red-400 focus:ring-red-400" : ""}`}
-                                        type={showConfirmPassword ? "text" : "password"}
-                                        name="confirmPassword"
-                                        value={formData.confirmPassword}
-                                        onChange={handleChange}
-                                        placeholder="Confirm your password"
-                                        disabled={isLoading}
-                                        required
-                                        autoComplete="new-password"
-                                    />
-                                    <button
-                                        type="button"
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-                                        onClick={() => setShowConfirmPassword((s) => !s)}
-                                        aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                                    >
-                                        <span className="material-symbols-rounded text-[20px]">
-                                            {showConfirmPassword ? "visibility_off" : "visibility"}
-                                        </span>
-                                    </button>
+                                    <KeyRound className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                    <input className={`${inputClass} pl-11 pr-11 ${mismatch ? "border-red-400 focus:border-red-500 focus:ring-red-100" : ""}`} type={showConfirmPassword ? "text" : "password"} name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} placeholder="Repeat your password" disabled={isLoading} required autoComplete="new-password" />
+                                    <button type="button" className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-purple-700" onClick={() => setShowConfirmPassword((current) => !current)} aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}>{showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
                                 </div>
-                                {mismatch && <p className="mt-1.5 text-xs font-semibold text-red-500">Passwords do not match.</p>}
+                                {mismatch && <p className="mt-1.5 text-xs font-semibold text-red-600">Passwords do not match.</p>}
                             </div>
 
-                            {/* Submit */}
-                            <button
-                                className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-70"
-                                type="submit"
-                                disabled={isLoading}
-                            >
-                                {isLoading ? (
-                                    <>
-                                        <svg className="animate-spin w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-                                        </svg>
-                                        Creating account...
-                                    </>
-                                ) : (
-                                    <>
-                                        <span className="material-symbols-rounded text-[20px]">person_add</span>
-                                        Create Account
-                                    </>
-                                )}
+                            <button type="submit" disabled={isLoading} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-purple-600 px-5 text-sm font-extrabold text-white shadow-sm shadow-purple-200 transition-colors hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60">
+                                {isLoading ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : <UserPlus className="h-4 w-4" />}
+                                {isLoading ? "Creating account..." : "Create free account"}
                             </button>
 
-                            <p className="text-center text-sm text-gray-500 font-medium">
-                                Already have an account?{" "}
-                                <Link to="/login" className="font-bold text-indigo-600 hover:text-indigo-700">
-                                    Sign in
-                                </Link>
-                            </p>
+                            <p className="text-center text-sm font-medium text-slate-500">Already have an account? <Link to="/login" className="font-bold text-purple-700 hover:text-purple-800">Sign in</Link></p>
                         </form>
                     </div>
-                </div>
-            </main>
+                </main>
 
-            {/* Footer */}
-            <div className="px-6 py-4 text-center text-xs text-gray-400 font-medium">
-                © {new Date().getFullYear()} ExpenseTracker
-            </div>
+                <footer className="px-5 py-5 text-center text-xs font-semibold text-slate-400">&copy; {new Date().getFullYear()} SmartSpend</footer>
+            </section>
         </div>
     );
 }

@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { getCurrencySymbol } from "../utils/currency";
 import { motion } from "framer-motion";
 import { FiArrowLeft, FiArrowRight, FiPlus, FiTarget, FiTrash2, FiEdit2, FiCheck } from "react-icons/fi";
+import CategorySelect from "./CategorySelect";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -48,6 +49,11 @@ const BudgetPage = () => {
 
     const monthBudgets = budgets.filter(b => b.month === selectedMonth);
 
+    const expenseCategories = useMemo(
+        () => Array.from(new Set(expenses.map((expense) => expense.category).filter(Boolean))),
+        [expenses]
+    );
+
     const handleAdd = async (e) => {
         e.preventDefault();
         if (!category || !limit) return;
@@ -85,39 +91,61 @@ const BudgetPage = () => {
         setSelectedMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
     };
 
+    const CircularProgress = ({ pct, size = 90, color = "#6366f1" }) => {
+        const r = (size - 10) / 2;
+        const circ = 2 * Math.PI * r;
+        const offset = circ - (Math.min(pct, 100) / 100) * circ;
+        return (
+            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ transform: "rotate(-90deg)" }}>
+                <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e5e7eb" strokeWidth="8" className="dark:stroke-slate-700" />
+                <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth="8"
+                    strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"
+                    style={{ transition: "stroke-dashoffset 0.7s ease" }} />
+            </svg>
+        );
+    };
+
     return (
         <div className="min-h-screen bg-gray-50 dark:bg-slate-950 font-sans transition-colors duration-300">
-            <nav className="bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800 shadow-sm sticky top-0 z-40">
-                <div className="max-w-5xl mx-auto px-6 h-16 flex items-center gap-4">
-                    <button onClick={() => navigate("/dashboard")} className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
-                        <FiArrowLeft className="w-5 h-5 text-gray-600 dark:text-slate-300" />
-                    </button>
-                    <span className="text-xl font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
-                        <FiTarget className="text-indigo-500" /> Budget Goals
-                    </span>
+            <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+                <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/dashboard")}
+                            className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition-colors hover:text-purple-700"
+                        >
+                            <FiArrowLeft className="h-4 w-4" />
+                            Dashboard
+                        </button>
+                        <h1 className="font-light text-3xl text-slate-950 dark:text-white flex items-center gap-3">
+                            <FiTarget className="text-indigo-500" /> Budget Goals
+                        </h1>
+                        <p className="mt-1 text-sm font-medium text-slate-500">Manage and track your monthly spending limits.</p>
+                    </div>
                 </div>
-            </nav>
 
-            <div className="max-w-5xl mx-auto px-4 md:px-6 py-8 space-y-8">
+                <div className="space-y-8">
                 {/* Month selector */}
-                <div className="flex items-center justify-center gap-6 my-6">
-                    <button onClick={prevMonth} className="px-8 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors shadow-sm flex items-center justify-center">
-                        <FiArrowLeft className="w-5 h-5 text-slate-600 dark:text-slate-300" strokeWidth={1.5} />
-                    </button>
-                    <span className="text-2xl font-bold text-[#0f172a] dark:text-white min-w-36 text-center">{monthLabel(selectedMonth)}</span>
-                    <button onClick={nextMonth} className="px-8 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors shadow-sm flex items-center justify-center">
-                        <FiArrowRight className="w-5 h-5 text-slate-600 dark:text-slate-300" strokeWidth={1.5} />
-                    </button>
+                <div className="flex items-center justify-center my-8">
+                    <div className="inline-flex items-center bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-full shadow-sm p-1.5 transition-all hover:shadow-md">
+                        <button onClick={prevMonth} className="w-10 h-10 rounded-full flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-400 dark:hover:text-indigo-400 dark:hover:bg-slate-700 transition-colors">
+                            <FiArrowLeft className="w-5 h-5" strokeWidth={2} />
+                        </button>
+                        <span className="text-lg font-extrabold text-gray-800 dark:text-white tracking-wide min-w-[160px] text-center">
+                            {monthLabel(selectedMonth)}
+                        </span>
+                        <button onClick={nextMonth} className="w-10 h-10 rounded-full flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-400 dark:hover:text-indigo-400 dark:hover:bg-slate-700 transition-colors">
+                            <FiArrowRight className="w-5 h-5" strokeWidth={2} />
+                        </button>
+                    </div>
                 </div>
 
                 {/* Add budget form */}
                 <div className={card}>
                     <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2"><FiPlus className="text-indigo-500" /> Set Budget Limit</h2>
-                    <form onSubmit={handleAdd} className="flex flex-wrap gap-3 items-end">
-                        <div className="flex-1 min-w-36">
-                            <label className="block text-xs font-semibold text-gray-600 dark:text-slate-400 mb-1 uppercase tracking-wide">Category</label>
-                            <input value={category} onChange={e => setCategory(e.target.value)} placeholder="e.g. Food, Travel" className={inputCls} required />
-                        </div>
+                    <form onSubmit={handleAdd} className="grid grid-cols-1 gap-3 items-end sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]">
+                        <CategorySelect type="expense" label="Category" value={category} onChange={setCategory} additionalCategories={expenseCategories} required />
                         <div className="flex-1 min-w-36">
                             <label className="block text-xs font-semibold text-gray-600 dark:text-slate-400 mb-1 uppercase tracking-wide">Monthly Limit ($)</label>
                             <input type="number" value={limit} onChange={e => setLimit(e.target.value)} placeholder="0.00" className={inputCls} min="0" step="0.01" required />
@@ -139,48 +167,54 @@ const BudgetPage = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         {monthBudgets.map((b, i) => {
                             const spent = getSpentForCategory(b.category);
-                            const pct = Math.min((spent / (b.monthlyLimit || 1)) * 100, 100);
+                            const pct = (spent / (b.monthlyLimit || 1)) * 100;
+                            const displayPct = Math.min(pct, 100);
                             const over = spent > b.monthlyLimit;
                             const warn = pct >= 80;
-                            const barColor = over ? "bg-red-500" : warn ? "bg-orange-400" : "bg-indigo-500";
+                            const color = over ? "#ef4444" : warn ? "#fb923c" : "#6366f1";
+
                             return (
-                                <motion.div key={b.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className={card}>
-                                    <div className="flex items-start justify-between mb-3">
-                                        <div>
-                                            <p className="font-bold text-gray-900 dark:text-white text-base capitalize">{b.category}</p>
-                                            <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Limit: <span className="font-semibold text-gray-700 dark:text-slate-200">{getCurrencySymbol()}{b.monthlyLimit?.toFixed(2)}</span></p>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            {over && <span className="px-2 py-0.5 bg-red-100 dark:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-bold rounded-full">OVER</span>}
-                                            {editId === b.id ? (
-                                                <>
-                                                    <input type="number" value={editLimit} onChange={e => setEditLimit(e.target.value)}
-                                                        className="w-24 text-sm px-2 py-1 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-800 dark:text-slate-100" />
-                                                    <button onClick={() => handleSaveEdit(b.id)} className="p-1.5 text-green-500 hover:text-green-700"><FiCheck /></button>
-                                                </>
-                                            ) : (
-                                                <button onClick={() => { setEditId(b.id); setEditLimit(String(b.monthlyLimit)); }} className="p-1.5 text-gray-400 hover:text-indigo-500 transition-colors"><FiEdit2 className="w-4 h-4" /></button>
-                                            )}
-                                            <button onClick={() => handleDelete(b.id)} className="p-1.5 text-gray-400 hover:text-red-500 transition-colors"><FiTrash2 className="w-4 h-4" /></button>
-                                        </div>
+                                <motion.div key={b.id} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.07 }}
+                                    className={`${card} flex flex-col items-center text-center relative`}>
+                                    {over && <span className="absolute top-3 right-3 px-2 py-0.5 bg-red-100 dark:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-bold rounded-full">OVER</span>}
+                                    <button onClick={() => handleDelete(b.id)} className="absolute top-3 left-3 w-8 h-8 flex items-center justify-center rounded-full text-gray-400 dark:text-slate-500 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all">
+                                        <FiTrash2 className="w-4 h-4" />
+                                    </button>
+                                    <div className="relative mb-3">
+                                        <CircularProgress pct={displayPct} size={96} color={color} />
+                                        <div className="absolute inset-0 flex items-center justify-center text-xl text-gray-500 dark:text-gray-400"><FiTarget /></div>
                                     </div>
-                                    <div className="flex justify-between text-sm mb-2">
-                                        <span className={`font-bold ${over ? "text-red-500" : "text-gray-700 dark:text-slate-200"}`}>{getCurrencySymbol()}{spent.toFixed(2)} spent</span>
-                                        <span className="text-gray-400 dark:text-slate-500">{pct.toFixed(0)}%</span>
-                                    </div>
-                                    <div className="w-full h-3 bg-gray-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                                        <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.6, ease: "easeOut" }}
-                                            className={`h-full rounded-full ${barColor}`} />
-                                    </div>
-                                    <p className="text-xs text-gray-400 dark:text-slate-500 mt-2">
-                                        {over ? `${getCurrencySymbol()}${(spent - b.monthlyLimit).toFixed(2)} over budget` : `${getCurrencySymbol()}${(b.monthlyLimit - spent).toFixed(2)} remaining`}
+                                    <p className="font-bold text-gray-900 dark:text-white text-base capitalize">{b.category}</p>
+                                    <p className="text-xs text-gray-500 dark:text-slate-400 mt-1">
+                                        <span className="font-semibold text-gray-700 dark:text-slate-300">{getCurrencySymbol()}{spent.toFixed(2)}</span>
+                                        {" "}/{" "}{getCurrencySymbol()}{b.monthlyLimit?.toFixed(2)}
                                     </p>
+                                    <div className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">{pct.toFixed(0)}% spent</div>
+                                    
+                                    <div className={`text-xs font-semibold mt-1 ${over ? "text-red-500" : "text-gray-400 dark:text-slate-500"}`}>
+                                        {over ? `${getCurrencySymbol()}${(spent - b.monthlyLimit).toFixed(2)} over budget` : `${getCurrencySymbol()}${(b.monthlyLimit - spent).toFixed(2)} remaining`}
+                                    </div>
+
+                                    {editId === b.id ? (
+                                        <div className="mt-4 flex gap-2 w-full">
+                                            <input type="number" value={editLimit} onChange={e => setEditLimit(e.target.value)} placeholder="Limit" min="0" step="0.01"
+                                                className="flex-1 min-w-0 text-sm px-3 py-2 rounded-xl border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                                            <button onClick={() => handleSaveEdit(b.id)} className="w-10 h-10 bg-indigo-500 hover:bg-indigo-600 text-white font-bold rounded-full text-sm transition-all flex items-center justify-center shrink-0"><FiCheck className="w-4 h-4" /></button>
+                                            <button onClick={() => setEditId(null)} className="w-10 h-10 bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-slate-200 rounded-full text-sm transition-all flex items-center justify-center shrink-0">✕</button>
+                                        </div>
+                                    ) : (
+                                        <button onClick={() => { setEditId(b.id); setEditLimit(String(b.monthlyLimit)); }}
+                                            className="mt-4 px-5 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-300 text-sm font-bold rounded-full transition-all flex items-center gap-1.5">
+                                            <FiEdit2 className="w-3.5 h-3.5" /> Edit Limit
+                                        </button>
+                                    )}
                                 </motion.div>
                             );
                         })}
                     </div>
                 )}
             </div>
+        </div>
         </div>
     );
 };

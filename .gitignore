@@ -1,5 +1,5 @@
 # ========================================
-# ExpenseTracker – Complete .gitignore
+# ExpenseTracker (SmartSpend) - .gitignore
 # Spring Boot (Maven) + React (CRA)
 # ========================================
 
@@ -13,9 +13,12 @@ target/
 *.tar.gz
 *.rar
 
-# ── Spring Boot ──
+# ── Spring Boot / Secrets ──
 application-local.properties
 application-secret.properties
+.env
+.env.*
+!.env.example
 logs/
 *.log
 hs_err_pid*
@@ -54,6 +57,7 @@ bin/
 .vscode/
 
 # ── Frontend: Node / React (CRA) ──
+node_modules/
 frontend/node_modules/
 frontend/build/
 frontend/.env
@@ -81,7 +85,8 @@ ehthumbs.db
 # ── Uploaded Files (user content, not source) ──
 uploads/
 
-# ── Image Files (don't track binary images) ──
+# ── Image & Asset Files ──
+frontend/src/assets/*
 *.png
 *.jpg
 *.jpeg
@@ -92,15 +97,18 @@ uploads/
 *.tiff
 *.tif
 
-# EXCEPTION: Keep the app logo in public
+# EXCEPTIONS: Required images for app UI & build
 !frontend/public/logo.png
+!frontend/src/assets/5.jpg
 
-# ── Misc / Tool Configs ──
+# ── Misc / Local Helper Scripts ──
 .qodo/
 HELP.md
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
+scratch_replace.js
+script.js
 
-# ── Package lock (optional – uncomment if you want to track it) ──
+# ── Package lock (kept tracked for reproducible CI builds) ──
 # frontend/package-lock.json

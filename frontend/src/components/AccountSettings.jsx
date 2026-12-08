@@ -1,16 +1,33 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import {
+    ArrowLeft,
+    AtSign,
+    Camera,
+    CheckCircle2,
+    Eye,
+    EyeOff,
+    KeyRound,
+    LockKeyhole,
+    Mail,
+    Save,
+    Upload,
+    UserRound,
+} from "lucide-react";
 
 const tabs = [
-    { id: "profile",  icon: "person",         title: "Profile",   desc: "Personal details" },
-    { id: "username", icon: "badge",           title: "Username",  desc: "Update your username" },
-    { id: "password", icon: "lock",            title: "Password",  desc: "Change your password" },
-    { id: "picture",  icon: "add_a_photo",     title: "Photo",     desc: "Upload avatar" },
+    { id: "profile", icon: UserRound, title: "Personal details" },
+    { id: "username", icon: AtSign, title: "Username" },
+    { id: "password", icon: LockKeyhole, title: "Password" },
+    { id: "picture", icon: Camera, title: "Profile photo" },
 ];
 
 const AccountSettings = () => {
-    const [activeTab, setActiveTab] = useState("profile");
+    const location = useLocation();
+    const navigate = useNavigate();
+    const initialTab = tabs.some((tab) => `#${tab.id}` === location.hash) ? location.hash.slice(1) : "profile";
+    const [activeTab, setActiveTab] = useState(initialTab);
     const [user, setUser] = useState({
         username: "", email: "", firstName: "", lastName: "",
         profilePictureUrl: "", phone: "", currency: "USD",
@@ -23,107 +40,125 @@ const AccountSettings = () => {
     });
     const [messages, setMessages] = useState({ success: "", error: "" });
     const [loading, setLoading] = useState(false);
+    const [pageLoading, setPageLoading] = useState(true);
     const [previewUrl, setPreviewUrl] = useState("");
     const [showCurrent, setShowCurrent] = useState(false);
     const [showNew, setShowNew] = useState(false);
-
-    const navigate = useNavigate();
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
 
-    useEffect(() => { fetchUser(); }, []);
-
-    const fetchUser = async () => {
-        try {
-            const res = await axios.get("/api/users/me", { headers: { Authorization: `Bearer ${token}` } });
-            const data = res.data || {};
-            setUser({
-                username: data.username || "",
-                email: data.email || "",
-                firstName: data.firstName || "",
-                lastName: data.lastName || "",
-                profilePictureUrl: data.profilePictureUrl || data.avatarUrl || "",
-                phone: data.phone || "",
-                currency: data.currency || "USD",
-            });
-            setForms((prev) => ({
-                ...prev,
-                profile: {
+    useEffect(() => {
+        const fetchUser = async () => {
+            try {
+                const response = await axios.get("/api/users/me", {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+                const data = response.data || {};
+                const nextUser = {
+                    username: data.username || "",
+                    email: data.email || "",
                     firstName: data.firstName || "",
                     lastName: data.lastName || "",
-                    email: data.email || "",
+                    profilePictureUrl: data.profilePictureUrl || data.avatarUrl || "",
                     phone: data.phone || "",
                     currency: data.currency || "USD",
-                },
-            }));
-            if (data.currency) localStorage.setItem("currency", data.currency);
-            setPreviewUrl(data.profilePictureUrl || data.avatarUrl || "");
-        } catch {
-            setMessages((p) => ({ ...p, error: "Failed to load user info" }));
-        }
+                };
+                setUser(nextUser);
+                setForms((previous) => ({
+                    ...previous,
+                    profile: {
+                        firstName: nextUser.firstName,
+                        lastName: nextUser.lastName,
+                        email: nextUser.email,
+                        phone: nextUser.phone,
+                        currency: nextUser.currency,
+                    },
+                }));
+                setPreviewUrl(nextUser.profilePictureUrl);
+                if (data.currency) localStorage.setItem("currency", data.currency);
+            } catch {
+                setMessages({ success: "", error: "Failed to load user information" });
+            } finally {
+                setPageLoading(false);
+            }
+        };
+
+        fetchUser();
+    }, [token]);
+
+    useEffect(() => {
+        const hashTab = location.hash.slice(1);
+        if (tabs.some((tab) => tab.id === hashTab)) setActiveTab(hashTab);
+    }, [location.hash]);
+
+    const openTab = (tabId) => {
+        setActiveTab(tabId);
+        setMessages({ success: "", error: "" });
+        navigate(`/account-settings#${tabId}`, { replace: true });
     };
 
-    const handleProfileUpdate = async (e) => {
-        e.preventDefault();
+    const handleProfileUpdate = async (event) => {
+        event.preventDefault();
         setLoading(true);
         setMessages({ success: "", error: "" });
         try {
-            const res = await axios.put("/api/users/me", {
-                firstName: forms.profile.firstName,
-                lastName: forms.profile.lastName,
-                email: forms.profile.email,
-                phone: forms.profile.phone,
-                currency: forms.profile.currency,
-            }, { headers: { Authorization: `Bearer ${token}` } });
-            const updated = res.data || {};
-            setUser((prev) => ({
-                ...prev,
-                firstName: updated.firstName ?? forms.profile.firstName,
-                lastName: updated.lastName ?? forms.profile.lastName,
-                email: updated.email ?? forms.profile.email,
-                phone: updated.phone ?? forms.profile.phone,
-                currency: updated.currency ?? forms.profile.currency,
-            }));
+            const response = await axios.put("/api/users/me", forms.profile, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            const updated = response.data || {};
+            setUser((previous) => ({ ...previous, ...forms.profile, ...updated }));
             localStorage.setItem("currency", updated.currency ?? forms.profile.currency);
             window.dispatchEvent(new Event("storage"));
             setMessages({ success: updated.message || "Profile updated successfully", error: "" });
-        } catch (err) {
-            setMessages({ success: "", error: err.response?.data?.message || "Failed to update profile" });
-        } finally { setLoading(false); }
+        } catch (requestError) {
+            setMessages({ success: "", error: requestError.response?.data?.message || "Failed to update profile" });
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const handleUsernameChange = async (e) => {
-        e.preventDefault();
+    const handleUsernameChange = async (event) => {
+        event.preventDefault();
         setLoading(true);
         setMessages({ success: "", error: "" });
         try {
-            const res = await axios.put("/api/users/username", forms.username, { headers: { Authorization: `Bearer ${token}` } });
-            localStorage.setItem("token", res.data.token);
-            sessionStorage.setItem("token", res.data.token);
-            setUser((p) => ({ ...p, username: forms.username.newUsername }));
-            setMessages({ success: res.data.message || "Username updated", error: "" });
-            setForms((p) => ({ ...p, username: { newUsername: "" } }));
-        } catch (err) {
-            setMessages({ success: "", error: err.response?.data?.message || "Failed to update username" });
-        } finally { setLoading(false); }
+            const response = await axios.put("/api/users/username", forms.username, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            if (response.data.token) {
+                if (localStorage.getItem("token")) localStorage.setItem("token", response.data.token);
+                if (sessionStorage.getItem("token")) sessionStorage.setItem("token", response.data.token);
+            }
+            setUser((previous) => ({ ...previous, username: forms.username.newUsername }));
+            setForms((previous) => ({ ...previous, username: { newUsername: "" } }));
+            setMessages({ success: response.data.message || "Username updated", error: "" });
+        } catch (requestError) {
+            setMessages({ success: "", error: requestError.response?.data?.message || "Failed to update username" });
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const handlePasswordChange = async (e) => {
-        e.preventDefault();
+    const handlePasswordChange = async (event) => {
+        event.preventDefault();
         setLoading(true);
         setMessages({ success: "", error: "" });
         try {
-            const res = await axios.put("/api/users/password", forms.password, { headers: { Authorization: `Bearer ${token}` } });
-            setMessages({ success: res.data.message || "Password changed", error: "" });
-            setForms((p) => ({ ...p, password: { currentPassword: "", newPassword: "" } }));
-        } catch (err) {
-            setMessages({ success: "", error: err.response?.data?.message || "Failed to change password" });
-        } finally { setLoading(false); }
+            const response = await axios.put("/api/users/password", forms.password, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            setForms((previous) => ({ ...previous, password: { currentPassword: "", newPassword: "" } }));
+            setMessages({ success: response.data.message || "Password changed", error: "" });
+        } catch (requestError) {
+            setMessages({ success: "", error: requestError.response?.data?.message || "Failed to change password" });
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const handleProfilePictureUpload = async (e) => {
-        e.preventDefault();
+    const handleProfilePictureUpload = async (event) => {
+        event.preventDefault();
         if (!forms.profilePicture) {
-            setMessages((p) => ({ ...p, error: "Please select an image" }));
+            setMessages({ success: "", error: "Please select an image" });
             return;
         }
         setLoading(true);
@@ -131,330 +166,238 @@ const AccountSettings = () => {
         const formData = new FormData();
         formData.append("file", forms.profilePicture);
         try {
-            const res = await axios.post("/api/users/profile-picture", formData, {
+            const response = await axios.post("/api/users/profile-picture", formData, {
                 headers: { Authorization: `Bearer ${token}`, "Content-Type": "multipart/form-data" },
             });
-            setUser((p) => ({ ...p, profilePictureUrl: res.data.profilePictureUrl }));
-            setPreviewUrl(res.data.profilePictureUrl);
-            setMessages({ success: res.data.message || "Uploaded", error: "" });
-            setForms((p) => ({ ...p, profilePicture: null }));
-        } catch (err) {
-            setMessages({ success: "", error: err.response?.data?.message || "Failed to upload profile picture" });
-        } finally { setLoading(false); }
+            const profilePictureUrl = response.data.profilePictureUrl;
+            setUser((previous) => ({ ...previous, profilePictureUrl }));
+            setPreviewUrl(profilePictureUrl);
+            setForms((previous) => ({ ...previous, profilePicture: null }));
+            setMessages({ success: response.data.message || "Profile photo updated", error: "" });
+        } catch (requestError) {
+            setMessages({ success: "", error: requestError.response?.data?.message || "Failed to upload profile photo" });
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const onFileChange = (e) => {
-        const file = e.target.files?.[0];
+    const onFileChange = (event) => {
+        const file = event.target.files?.[0];
         if (!file) return;
-        setForms((p) => ({ ...p, profilePicture: file }));
+        setForms((previous) => ({ ...previous, profilePicture: file }));
         const reader = new FileReader();
         reader.onloadend = () => setPreviewUrl(String(reader.result || ""));
         reader.readAsDataURL(file);
     };
 
-    const inputCls = "w-full px-4 py-3 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all placeholder:text-gray-400";
-    const readOnlyCls = "w-full px-4 py-3 border border-gray-100 rounded-xl text-sm font-medium text-gray-400 bg-gray-50 cursor-not-allowed";
-    const labelCls = "block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2";
+    const setProfileField = (field, value) => {
+        setForms((previous) => ({
+            ...previous,
+            profile: { ...previous.profile, [field]: value },
+        }));
+    };
 
-    const displayName = user.firstName || user.lastName
-        ? `${user.firstName} ${user.lastName}`.trim()
-        : user.username || "Your account";
+    const inputClass = "h-11 w-full rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-800 outline-none transition focus:border-purple-500 focus:ring-4 focus:ring-purple-100 placeholder:text-slate-400";
+    const labelClass = "mb-2 block text-xs font-bold text-slate-500";
+    const displayName = `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.username || "Your account";
+    const initial = displayName.charAt(0).toUpperCase();
+
+    if (pageLoading) {
+        return (
+            <div className="flex min-h-[65vh] items-center justify-center">
+                <div className="h-10 w-10 animate-spin rounded-full border-4 border-purple-100 border-t-purple-600" />
+            </div>
+        );
+    }
 
     return (
-        <div className="min-h-screen bg-gray-50 font-sans">
-            <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
+        <div className="mx-auto w-full max-w-5xl pb-10">
+            <button type="button" onClick={() => navigate("/profile")} className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-purple-700">
+                <ArrowLeft className="h-4 w-4" />
+                Profile
+            </button>
 
-                {/* Page Header */}
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <h1 className="text-2xl font-extrabold text-gray-900">Account Settings</h1>
-                        <p className="text-gray-500 text-sm mt-1 font-medium">Manage your profile and security</p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => navigate("/dashboard")}
-                        className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-700 hover:bg-gray-50 transition-colors shadow-sm"
-                    >
-                        <span className="material-symbols-rounded text-[18px]">arrow_back</span>
-                        Back to Dashboard
-                    </button>
+            <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h1 className="text-3xl font-semibold text-slate-950">Profile settings</h1>
+                    <p className="mt-1 text-sm font-medium text-slate-500">Manage your personal details, sign-in information, and photo.</p>
                 </div>
-
-                {/* Global messages */}
-                {messages.success && (
-                    <div className="flex items-center gap-3 bg-green-50 border border-green-100 text-green-700 px-4 py-3 rounded-xl text-sm font-semibold">
-                        <span className="material-symbols-rounded text-[20px]">check_circle</span>
-                        {messages.success}
+                <div className="flex items-center gap-3">
+                    <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-purple-600 font-black text-white ring-4 ring-purple-100">
+                        {previewUrl ? <img src={previewUrl} alt={displayName} className="h-full w-full object-cover" /> : initial}
                     </div>
-                )}
-                {messages.error && (
-                    <div className="flex items-center gap-3 bg-red-50 border border-red-100 text-red-700 px-4 py-3 rounded-xl text-sm font-semibold">
-                        <span className="material-symbols-rounded text-[20px]">error</span>
-                        {messages.error}
-                    </div>
-                )}
-
-                {/* Two-column layout */}
-                <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
-
-                    {/* ── SIDEBAR ── */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 lg:sticky lg:top-8">
-                        {/* Avatar */}
-                        <div className="flex flex-col items-center text-center mb-6">
-                            {previewUrl ? (
-                                <img src={previewUrl} alt="Profile" className="w-20 h-20 rounded-2xl object-cover shadow-sm mb-3" />
-                            ) : (
-                                <div className="w-20 h-20 rounded-2xl bg-indigo-600 flex items-center justify-center text-white text-3xl font-extrabold mb-3 shadow-sm">
-                                    {(user.firstName || user.username || "U").charAt(0).toUpperCase()}
-                                </div>
-                            )}
-                            <p className="font-extrabold text-gray-900 text-base">{displayName}</p>
-                            <p className="text-sm text-gray-400 font-medium mt-0.5">@{user.username || "user"}</p>
-                        </div>
-
-                        <div className="h-px bg-gray-100 mb-5" />
-
-                        {/* Nav */}
-                        <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-3">Settings</p>
-                        <div className="space-y-1">
-                            {tabs.map((tab) => {
-                                const isActive = activeTab === tab.id;
-                                return (
-                                    <button
-                                        key={tab.id}
-                                        type="button"
-                                        onClick={() => { setActiveTab(tab.id); setMessages({ success: "", error: "" }); }}
-                                        className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left transition-all ${isActive ? "bg-indigo-50 text-indigo-700 border border-indigo-100" : "text-gray-600 hover:bg-gray-50"}`}
-                                    >
-                                        <span className={`material-symbols-rounded text-[20px] ${isActive ? "text-indigo-600" : "text-gray-400"}`}>{tab.icon}</span>
-                                        <div className="flex-1 min-w-0">
-                                            <p className={`text-sm font-bold ${isActive ? "text-indigo-700" : "text-gray-700"}`}>{tab.title}</p>
-                                            <p className="text-xs text-gray-400 font-medium">{tab.desc}</p>
-                                        </div>
-                                        {isActive && <span className="material-symbols-rounded text-indigo-400 text-[16px]">chevron_right</span>}
-                                    </button>
-                                );
-                            })}
-                        </div>
-
-                        <div className="h-px bg-gray-100 mt-5 mb-4" />
-                        <p className="text-xs text-gray-400 font-medium">
-                            Tip: Use a strong password and keep your email updated.
-                        </p>
-                    </div>
-
-                    {/* ── MAIN PANEL ── */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-
-                        {/* PROFILE */}
-                        {activeTab === "profile" && (
-                            <form onSubmit={handleProfileUpdate} className="space-y-5">
-                                <h2 className="text-lg font-extrabold text-gray-900 mb-6">Profile Information</h2>
-
-                                <div>
-                                    <label className={labelCls}>Username</label>
-                                    <input type="text" value={user.username} readOnly className={readOnlyCls} />
-                                </div>
-
-                                <div>
-                                    <label className={labelCls}>Email *</label>
-                                    <input
-                                        type="email"
-                                        value={forms.profile.email}
-                                        onChange={(e) => setForms((p) => ({ ...p, profile: { ...p.profile, email: e.target.value } }))}
-                                        className={inputCls}
-                                        required
-                                    />
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <label className={labelCls}>First Name</label>
-                                        <input
-                                            type="text"
-                                            value={forms.profile.firstName}
-                                            onChange={(e) => setForms((p) => ({ ...p, profile: { ...p.profile, firstName: e.target.value } }))}
-                                            className={inputCls}
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className={labelCls}>Last Name</label>
-                                        <input
-                                            type="text"
-                                            value={forms.profile.lastName}
-                                            onChange={(e) => setForms((p) => ({ ...p, profile: { ...p.profile, lastName: e.target.value } }))}
-                                            className={inputCls}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className={labelCls}>Phone</label>
-                                    <input
-                                        type="text"
-                                        value={forms.profile.phone}
-                                        onChange={(e) => setForms((p) => ({ ...p, profile: { ...p.profile, phone: e.target.value } }))}
-                                        className={inputCls}
-                                        placeholder="+94 7X XXX XXXX"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className={labelCls}>Currency Preference</label>
-                                    <select
-                                        value={forms.profile.currency}
-                                        onChange={(e) => setForms((p) => ({ ...p, profile: { ...p.profile, currency: e.target.value } }))}
-                                        className={inputCls}
-                                    >
-                                        <option value="USD">USD ($)</option>
-                                        <option value="LKR">LKR (Rs)</option>
-                                        <option value="EUR">EUR (€)</option>
-                                        <option value="GBP">GBP (£)</option>
-                                    </select>
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    disabled={loading}
-                                    className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-70"
-                                >
-                                    <span className="material-symbols-rounded text-[20px]">save</span>
-                                    {loading ? "Saving..." : "Save Profile"}
-                                </button>
-                            </form>
-                        )}
-
-                        {/* USERNAME */}
-                        {activeTab === "username" && (
-                            <form onSubmit={handleUsernameChange} className="space-y-5">
-                                <h2 className="text-lg font-extrabold text-gray-900 mb-6">Change Username</h2>
-
-                                <div>
-                                    <label className={labelCls}>Current Username</label>
-                                    <input type="text" value={user.username} readOnly className={readOnlyCls} />
-                                </div>
-
-                                <div>
-                                    <label className={labelCls}>New Username *</label>
-                                    <input
-                                        type="text"
-                                        value={forms.username.newUsername}
-                                        onChange={(e) => setForms((p) => ({ ...p, username: { ...p.username, newUsername: e.target.value } }))}
-                                        placeholder="Enter new username"
-                                        required
-                                        className={inputCls}
-                                    />
-                                    <p className="mt-2 text-xs text-gray-400 font-medium">Choose a unique username. It may be shown publicly.</p>
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    disabled={loading}
-                                    className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-70"
-                                >
-                                    <span className="material-symbols-rounded text-[20px]">badge</span>
-                                    {loading ? "Updating..." : "Update Username"}
-                                </button>
-                            </form>
-                        )}
-
-                        {/* PASSWORD */}
-                        {activeTab === "password" && (
-                            <form onSubmit={handlePasswordChange} className="space-y-5">
-                                <h2 className="text-lg font-extrabold text-gray-900 mb-6">Change Password</h2>
-
-                                <div>
-                                    <label className={labelCls}>Current Password *</label>
-                                    <div className="relative">
-                                        <input
-                                            type={showCurrent ? "text" : "password"}
-                                            value={forms.password.currentPassword}
-                                            onChange={(e) => setForms((p) => ({ ...p, password: { ...p.password, currentPassword: e.target.value } }))}
-                                            placeholder="Enter current password"
-                                            required
-                                            className={inputCls + " pr-12"}
-                                        />
-                                        <button type="button" onClick={() => setShowCurrent(s => !s)}
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
-                                            <span className="material-symbols-rounded text-[20px]">{showCurrent ? "visibility_off" : "visibility"}</span>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className={labelCls}>New Password *</label>
-                                    <div className="relative">
-                                        <input
-                                            type={showNew ? "text" : "password"}
-                                            value={forms.password.newPassword}
-                                            onChange={(e) => setForms((p) => ({ ...p, password: { ...p.password, newPassword: e.target.value } }))}
-                                            placeholder="Enter new password"
-                                            required
-                                            className={inputCls + " pr-12"}
-                                        />
-                                        <button type="button" onClick={() => setShowNew(s => !s)}
-                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
-                                            <span className="material-symbols-rounded text-[20px]">{showNew ? "visibility_off" : "visibility"}</span>
-                                        </button>
-                                    </div>
-                                    <p className="mt-2 text-xs text-gray-400 font-medium">Use at least 8 characters, with a mix of letters and numbers.</p>
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    disabled={loading}
-                                    className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-70"
-                                >
-                                    <span className="material-symbols-rounded text-[20px]">lock_reset</span>
-                                    {loading ? "Updating..." : "Change Password"}
-                                </button>
-                            </form>
-                        )}
-
-                        {/* PHOTO */}
-                        {activeTab === "picture" && (
-                            <form onSubmit={handleProfilePictureUpload} className="space-y-5">
-                                <h2 className="text-lg font-extrabold text-gray-900 mb-6">Profile Picture</h2>
-
-                                {/* Preview area */}
-                                <div className="flex items-center gap-5 p-5 bg-gray-50 border border-dashed border-gray-200 rounded-2xl">
-                                    {previewUrl ? (
-                                        <img src={previewUrl} alt="Profile" className="w-20 h-20 rounded-2xl object-cover shadow-sm shrink-0" />
-                                    ) : (
-                                        <div className="w-20 h-20 rounded-2xl bg-indigo-600 flex items-center justify-center text-white text-3xl font-extrabold shadow-sm shrink-0">
-                                            {(user.firstName || user.username || "U").charAt(0).toUpperCase()}
-                                        </div>
-                                    )}
-                                    <div>
-                                        <p className="font-bold text-gray-800 mb-1">Upload a new photo</p>
-                                        <p className="text-sm text-gray-400 font-medium">PNG or JPG. Recommended size 400×400.</p>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className={labelCls}>Choose Image</label>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        onChange={onFileChange}
-                                        className="w-full text-sm text-gray-500 font-medium file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition-all cursor-pointer"
-                                    />
-                                </div>
-
-                                <button
-                                    type="submit"
-                                    disabled={loading}
-                                    className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-70"
-                                >
-                                    <span className="material-symbols-rounded text-[20px]">upload</span>
-                                    {loading ? "Uploading..." : "Upload Picture"}
-                                </button>
-                            </form>
-                        )}
-
+                    <div className="min-w-0">
+                        <p className="max-w-44 truncate text-sm font-black text-slate-900">{displayName}</p>
+                        <p className="max-w-44 truncate text-xs font-medium text-slate-400">@{user.username || "user"}</p>
                     </div>
                 </div>
             </div>
+
+            <div className="mb-6 flex gap-2 overflow-x-auto border-b border-slate-200 pb-3">
+                {tabs.map((tab) => {
+                    const Icon = tab.icon;
+                    const active = activeTab === tab.id;
+                    return (
+                        <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => openTab(tab.id)}
+                            className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-bold transition-colors ${active ? "bg-purple-600 text-white shadow-sm shadow-purple-200" : "text-slate-500 hover:bg-purple-50 hover:text-purple-700"}`}
+                        >
+                            <Icon className="h-4 w-4" />
+                            {tab.title}
+                        </button>
+                    );
+                })}
+            </div>
+
+            {messages.success && (
+                <div className="mb-5 flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">
+                    <CheckCircle2 className="h-5 w-5" /> {messages.success}
+                </div>
+            )}
+            {messages.error && (
+                <div className="mb-5 flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
+                    <span className="material-symbols-rounded text-[20px]">error</span> {messages.error}
+                </div>
+            )}
+
+            {activeTab === "profile" && (
+                <form onSubmit={handleProfileUpdate}>
+                    <div className="mb-3 flex items-center justify-between">
+                        <div>
+                            <h2 className="text-base font-black text-slate-900">Personal information</h2>
+                            <p className="mt-1 text-xs font-medium text-slate-400">Fields marked with * are required.</p>
+                        </div>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+                        <div className="grid gap-5 sm:grid-cols-2">
+                            <div>
+                                <label className={labelClass}>First name</label>
+                                <input className={inputClass} value={forms.profile.firstName} onChange={(event) => setProfileField("firstName", event.target.value)} autoComplete="given-name" />
+                            </div>
+                            <div>
+                                <label className={labelClass}>Last name</label>
+                                <input className={inputClass} value={forms.profile.lastName} onChange={(event) => setProfileField("lastName", event.target.value)} autoComplete="family-name" />
+                            </div>
+                            <div>
+                                <label className={labelClass}>Email address *</label>
+                                <div className="relative">
+                                    <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                    <input type="email" required className={`${inputClass} pl-10`} value={forms.profile.email} onChange={(event) => setProfileField("email", event.target.value)} autoComplete="email" />
+                                </div>
+                            </div>
+                            <div>
+                                <label className={labelClass}>Phone number</label>
+                                <input className={inputClass} value={forms.profile.phone} onChange={(event) => setProfileField("phone", event.target.value)} placeholder="+94 7X XXX XXXX" autoComplete="tel" />
+                            </div>
+                            <div>
+                                <label className={labelClass}>Username</label>
+                                <input className={`${inputClass} cursor-not-allowed bg-slate-50 text-slate-400`} value={user.username} readOnly />
+                            </div>
+                            <div>
+                                <label className={labelClass}>Preferred currency</label>
+                                <select className={inputClass} value={forms.profile.currency} onChange={(event) => setProfileField("currency", event.target.value)}>
+                                    <option value="USD">USD ($)</option>
+                                    <option value="LKR">LKR (Rs)</option>
+                                    <option value="EUR">EUR</option>
+                                    <option value="GBP">GBP</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div className="mt-7 flex justify-end border-t border-slate-100 pt-5">
+                            <button type="submit" disabled={loading} className="inline-flex h-10 items-center gap-2 rounded-lg bg-purple-600 px-4 text-sm font-bold text-white shadow-sm shadow-purple-200 hover:bg-purple-700 disabled:opacity-60">
+                                <Save className="h-4 w-4" /> {loading ? "Saving..." : "Save details"}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            )}
+
+            {activeTab === "username" && (
+                <form onSubmit={handleUsernameChange}>
+                    <h2 className="mb-3 text-base font-black text-slate-900">Username</h2>
+                    <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+                        <div className="grid gap-5 sm:grid-cols-2">
+                            <div>
+                                <label className={labelClass}>Current username</label>
+                                <input className={`${inputClass} cursor-not-allowed bg-slate-50 text-slate-400`} value={user.username} readOnly />
+                            </div>
+                            <div>
+                                <label className={labelClass}>New username *</label>
+                                <input required className={inputClass} value={forms.username.newUsername} onChange={(event) => setForms((previous) => ({ ...previous, username: { newUsername: event.target.value } }))} placeholder="Enter a unique username" autoComplete="username" />
+                            </div>
+                        </div>
+                        <div className="mt-7 flex justify-end border-t border-slate-100 pt-5">
+                            <button type="submit" disabled={loading} className="inline-flex h-10 items-center gap-2 rounded-lg bg-purple-600 px-4 text-sm font-bold text-white hover:bg-purple-700 disabled:opacity-60">
+                                <AtSign className="h-4 w-4" /> {loading ? "Updating..." : "Update username"}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            )}
+
+            {activeTab === "password" && (
+                <form onSubmit={handlePasswordChange}>
+                    <h2 className="mb-3 text-base font-black text-slate-900">Password and security</h2>
+                    <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+                        <div className="grid gap-5 sm:grid-cols-2">
+                            <div>
+                                <label className={labelClass}>Current password *</label>
+                                <div className="relative">
+                                    <input type={showCurrent ? "text" : "password"} required className={`${inputClass} pr-11`} value={forms.password.currentPassword} onChange={(event) => setForms((previous) => ({ ...previous, password: { ...previous.password, currentPassword: event.target.value } }))} autoComplete="current-password" />
+                                    <button type="button" onClick={() => setShowCurrent((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-purple-700" aria-label={showCurrent ? "Hide current password" : "Show current password"}>
+                                        {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label className={labelClass}>New password *</label>
+                                <div className="relative">
+                                    <input type={showNew ? "text" : "password"} required minLength={8} className={`${inputClass} pr-11`} value={forms.password.newPassword} onChange={(event) => setForms((previous) => ({ ...previous, password: { ...previous.password, newPassword: event.target.value } }))} autoComplete="new-password" />
+                                    <button type="button" onClick={() => setShowNew((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-purple-700" aria-label={showNew ? "Hide new password" : "Show new password"}>
+                                        {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                    </button>
+                                </div>
+                                <p className="mt-2 text-xs font-medium text-slate-400">Use at least 8 characters.</p>
+                            </div>
+                        </div>
+                        <div className="mt-7 flex justify-end border-t border-slate-100 pt-5">
+                            <button type="submit" disabled={loading} className="inline-flex h-10 items-center gap-2 rounded-lg bg-purple-600 px-4 text-sm font-bold text-white hover:bg-purple-700 disabled:opacity-60">
+                                <KeyRound className="h-4 w-4" /> {loading ? "Updating..." : "Change password"}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            )}
+
+            {activeTab === "picture" && (
+                <form onSubmit={handleProfilePictureUpload}>
+                    <h2 className="mb-3 text-base font-black text-slate-900">Profile photo</h2>
+                    <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+                        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+                            <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-full bg-purple-600 text-3xl font-black text-white ring-4 ring-purple-100">
+                                {previewUrl ? <img src={previewUrl} alt="Profile preview" className="h-full w-full object-cover" /> : initial}
+                            </div>
+                            <div className="flex-1">
+                                <p className="font-black text-slate-900">Choose a new account photo</p>
+                                <p className="mt-1 text-sm font-medium text-slate-500">Use a JPG or PNG image with a square crop for the best result.</p>
+                                <label className="mt-4 inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-purple-200 bg-purple-50 px-4 text-sm font-bold text-purple-700 hover:bg-purple-100">
+                                    <Camera className="h-4 w-4" />
+                                    Select image
+                                    <input type="file" accept="image/png,image/jpeg" onChange={onFileChange} className="sr-only" />
+                                </label>
+                                {forms.profilePicture && <p className="mt-2 text-xs font-semibold text-slate-500">{forms.profilePicture.name}</p>}
+                            </div>
+                        </div>
+                        <div className="mt-7 flex justify-end border-t border-slate-100 pt-5">
+                            <button type="submit" disabled={loading || !forms.profilePicture} className="inline-flex h-10 items-center gap-2 rounded-lg bg-purple-600 px-4 text-sm font-bold text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50">
+                                <Upload className="h-4 w-4" /> {loading ? "Uploading..." : "Upload photo"}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            )}
         </div>
     );
 };

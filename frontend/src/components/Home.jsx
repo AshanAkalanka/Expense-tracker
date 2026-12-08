@@ -1,377 +1,238 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
+import {
+    ArrowRight,
+    BarChart3,
+    BellRing,
+    Check,
+    FileText,
+    Globe2,
+    PiggyBank,
+    ReceiptText,
+    Repeat2,
+    ShieldCheck,
+    Tags,
+    Target,
+} from "lucide-react";
+import heroImage from "../assets/5.jpg";
+
+const planningImage = "https://images.unsplash.com/photo-1599687349320-469385c7e429?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
+const budgetImage = "https://images.unsplash.com/photo-1593642634315-48f5414c3ad9?q=80&w=1169&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
+const savingsImage = "https://images.unsplash.com/photo-1633158829875-e5316a358c6f?auto=format&fit=crop&w=1200&q=85";
 
 const fadeUp = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: "easeOut" } },
+    hidden: { opacity: 0, y: 16 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
 };
 
-const stagger = {
-    hidden: {},
-    show: { transition: { staggerChildren: 0.1 } },
-};
+const workflows = [
+    {
+        title: "Track every transaction",
+        detail: "Expenses and income in one clear timeline",
+        image: planningImage,
+        icon: ReceiptText,
+    },
+    {
+        title: "Plan better budgets",
+        detail: "Useful category limits for every month",
+        image: budgetImage,
+        icon: BarChart3,
+    },
+    {
+        title: "Grow your savings",
+        detail: "Goals and progress that stay visible",
+        image: savingsImage,
+        icon: PiggyBank,
+    },
+];
 
-const MiniCalendar = () => {
-    const [date, setDate] = useState(new Date());
-
-    const prevMonth = () => {
-        setDate(new Date(date.getFullYear(), date.getMonth() - 1, 1));
-    };
-
-    const nextMonth = () => {
-        setDate(new Date(date.getFullYear(), date.getMonth() + 1, 1));
-    };
-
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const days = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
-    
-    // Get days in month
-    const getDaysInMonth = (year, month) => new Date(year, month + 1, 0).getDate();
-    const firstDay = new Date(date.getFullYear(), date.getMonth(), 1).getDay();
-    const daysInMonth = getDaysInMonth(date.getFullYear(), date.getMonth());
-    
-    const today = new Date();
-    const isCurrentMonth = today.getMonth() === date.getMonth() && today.getFullYear() === date.getFullYear();
-
-    const blanks = Array(firstDay).fill(null);
-    const monthDays = Array.from({ length: daysInMonth }, (_, i) => i + 1);
-    
-    return (
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-            <h3 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <span className="material-symbols-rounded text-indigo-500 text-[18px]">calendar_month</span>
-                Calendar
-            </h3>
-            
-            <div className="flex items-center justify-between mb-6">
-                <button onClick={prevMonth} className="px-5 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 transition-colors flex items-center justify-center">
-                    <FiArrowLeft className="w-5 h-5 text-gray-600" strokeWidth={1.5} />
-                </button>
-                <span className="text-base font-extrabold text-slate-800">{monthNames[date.getMonth()]} {date.getFullYear()}</span>
-                <button onClick={nextMonth} className="px-5 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 transition-colors flex items-center justify-center">
-                    <FiArrowRight className="w-5 h-5 text-gray-600" strokeWidth={1.5} />
-                </button>
-            </div>
-
-            <div className="grid grid-cols-7 gap-1 text-center mb-2">
-                {days.map(d => (
-                    <div key={d} className="text-[10px] font-bold text-gray-400">{d}</div>
-                ))}
-            </div>
-            
-            <div className="grid grid-cols-7 gap-y-2 gap-x-1 text-center text-sm">
-                {blanks.map((_, i) => <div key={`blank-${i}`} />)}
-                {monthDays.map(d => {
-                    const isToday = isCurrentMonth && today.getDate() === d;
-                    return (
-                        <div key={d} className="flex justify-center">
-                            <span className={`w-7 h-7 flex items-center justify-center rounded-full text-xs font-semibold ${isToday ? 'bg-indigo-500 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50 cursor-pointer'}`}>
-                                {d}
-                            </span>
-                        </div>
-                    );
-                })}
-            </div>
-        </div>
-    );
-};
+const capabilities = [
+    { icon: Tags, title: "Flexible categories", text: "Start with practical defaults and create your own categories whenever you need them." },
+    { icon: Repeat2, title: "Recurring money", text: "Keep subscriptions, repeat income, and regular expenses visible in one place." },
+    { icon: BellRing, title: "Bill reminders", text: "Track due dates and mark bills paid without adding another calendar." },
+    { icon: FileText, title: "Clear reports", text: "Review trends and export useful reports for your own records." },
+];
 
 export default function Home() {
     const navigate = useNavigate();
     const [scrolled, setScrolled] = useState(false);
 
     useEffect(() => {
-        const onScroll = () => {
-            setScrolled(window.scrollY > 10);
-        };
+        const onScroll = () => setScrolled(window.scrollY > 12);
         onScroll();
         window.addEventListener("scroll", onScroll, { passive: true });
         return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
-    const categories = [
-        { name: "Conferences", count: "24 Events", icon: "forum", color: "text-blue-500", bg: "bg-blue-50" },
-        { name: "Concerts", count: "18 Events", icon: "music_note", color: "text-rose-500", bg: "bg-rose-50" },
-        { name: "Business", count: "20 Events", icon: "work", color: "text-blue-600", bg: "bg-blue-50" },
-        { name: "Workshops", count: "15 Events", icon: "build", color: "text-emerald-500", bg: "bg-emerald-50" },
-        { name: "Exhibitions", count: "12 Events", icon: "gallery_thumbnail", color: "text-orange-500", bg: "bg-orange-50" },
-        { name: "Festivals", count: "22 Events", icon: "celebration", color: "text-purple-500", bg: "bg-purple-50" },
-    ];
-
-    const highlights = [
-        {
-            title: "Tech Innovation Summit 2025",
-            date: { month: "JUN", day: "15" },
-            category: "Conference",
-            location: "New York, NY",
-            price: "$89 - $249",
-            image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=600&q=80"
-        },
-        {
-            title: "Summer Music Festival",
-            date: { month: "JUN", day: "22" },
-            category: "Concert",
-            location: "Austin, TX",
-            price: "$59 - $199",
-            image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80"
-        },
-        {
-            title: "Business Growth Forum",
-            date: { month: "JUL", day: "05" },
-            category: "Conference",
-            location: "Chicago, IL",
-            price: "$129 - $299",
-            image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80"
-        },
-        {
-            title: "Digital Marketing Workshop",
-            date: { month: "JUL", day: "18" },
-            category: "Workshop",
-            location: "San Francisco, CA",
-            price: "$49 - $99",
-            image: "https://images.unsplash.com/photo-1553729459-efe14ef6055d?auto=format&fit=crop&w=600&q=80"
-        }
-    ];
-
     return (
-        <div className="min-h-screen bg-[#F8F9FC] font-sans">
-            {/* ── HEADER ── */}
+        <div id="top" className="min-h-screen bg-white font-sans text-slate-950">
             <motion.header
-                className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-white/90 backdrop-blur-md shadow-sm" : "bg-transparent"}`}
-                initial={{ opacity: 0, y: -16 }}
+                className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? "border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur" : "bg-transparent"}`}
+                initial={{ opacity: 0, y: -12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.4 }}
             >
-                <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-                    <Link to="/" className="flex items-center gap-2">
-                        <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-200">
-                            <span className="material-symbols-rounded text-white text-[20px]">account_balance_wallet</span>
-                        </div>
-                        <span className={`text-xl font-extrabold tracking-tight ${scrolled ? 'text-gray-900' : 'text-white'}`}>ExpenseTracker</span>
+                <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+                    <Link to="/" className="flex min-w-0 items-center gap-3">
+                        <img src="/logo.png" alt="SmartSpend logo" className="h-11 w-11 shrink-0 rounded-lg object-contain" />
+                        <span className="truncate text-base font-extrabold text-slate-950 sm:text-xl">SmartSpend</span>
                     </Link>
 
-                    <div className="flex items-center gap-4">
-                        <button onClick={() => navigate("/login")} className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-colors ${scrolled ? 'text-gray-700 hover:bg-gray-100' : 'text-white/90 hover:bg-white/10'}`}>
-                            Log In
-                        </button>
-                        <button onClick={() => navigate("/register")} className="px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors shadow-md shadow-indigo-200">
-                            Sign Up
-                        </button>
+                    <div className="flex items-center gap-2 sm:gap-3">
+                        <button type="button" onClick={() => navigate("/login")} className="hidden h-11 items-center rounded-full px-5 text-sm font-bold text-slate-700 transition-colors hover:bg-white/70 sm:inline-flex">Log in</button>
+                        <button type="button" onClick={() => navigate("/register")} className="inline-flex h-11 items-center rounded-full bg-purple-600 px-5 text-sm font-extrabold text-white shadow-md shadow-purple-200 transition-colors hover:bg-purple-700"><span className="sm:hidden">Sign up</span><span className="hidden sm:inline">Create account</span></button>
                     </div>
                 </div>
             </motion.header>
 
-            {/* ── HERO ── */}
-            <section className="relative pt-32 pb-20 px-4 sm:px-6 lg:px-8 bg-slate-900 min-h-[500px] flex items-center justify-center overflow-hidden">
-                {/* Background Image */}
-                <div className="absolute inset-0 z-0">
-                    <img 
-                        src="https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&w=1920&q=80" 
-                        alt="Background" 
-                        className="w-full h-full object-cover opacity-30 mix-blend-overlay"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-r from-indigo-900/90 to-purple-900/90 mix-blend-multiply"></div>
-                    <div className="absolute inset-0 bg-gradient-to-b from-transparent via-slate-900/50 to-slate-900"></div>
-                </div>
+            <section className="relative flex min-h-[760px] items-center overflow-hidden pt-20">
+                <img src={heroImage} alt="A person holding a savings jar" className="absolute inset-0 h-full w-full object-cover object-center" />
 
-                <motion.div className="relative z-10 max-w-4xl mx-auto text-center" variants={stagger} initial="hidden" animate="show">
-                    <motion.h1 variants={fadeUp} className="text-5xl md:text-6xl font-extrabold text-white leading-tight tracking-tight mb-6">
-                        Plan. Manage. Celebrate.
-                    </motion.h1>
-
-                    <motion.p variants={fadeUp} className="text-lg md:text-xl text-indigo-100 max-w-2xl mx-auto mb-10 leading-relaxed font-light">
-                        Everything you need to manage your expenses and build a better financial future.
-                    </motion.p>
-
-                    {/* Fake Search Bar */}
-                    <motion.div variants={fadeUp} className="bg-white p-2 rounded-2xl flex flex-col md:flex-row items-center gap-2 max-w-3xl mx-auto shadow-2xl">
-                        <div className="flex-1 flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-xl w-full">
-                            <span className="material-symbols-rounded text-gray-400">search</span>
-                            <input type="text" placeholder="Search events, categories or venues..." className="bg-transparent border-none outline-none w-full text-sm text-gray-700" readOnly />
-                        </div>
-                        <div className="flex-1 flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-xl w-full border-l border-gray-200 md:border-l-0">
-                            <span className="material-symbols-rounded text-gray-400">grid_view</span>
-                            <span className="text-sm text-gray-600 flex-1">All Categories</span>
-                            <span className="material-symbols-rounded text-gray-400 text-[18px]">expand_more</span>
-                        </div>
-                        <div className="flex-1 flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-xl w-full border-l border-gray-200 md:border-l-0">
-                            <span className="material-symbols-rounded text-gray-400">calendar_today</span>
-                            <span className="text-sm text-gray-600 flex-1">Select Date</span>
-                        </div>
-                        <button onClick={() => navigate("/register")} className="w-full md:w-auto px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-colors shadow-md whitespace-nowrap">
-                            Get Started
-                        </button>
-                    </motion.div>
-                </motion.div>
-            </section>
-
-            {/* ── MAIN DASHBOARD CONTENT ── */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20 pb-20">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    
-                    {/* Left Column (Main Content) */}
-                    <div className="lg:col-span-2 space-y-8">
-                        
-                        {/* Event Categories */}
-                        <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-                            <div className="flex items-center justify-between mb-6">
-                                <h2 className="text-lg font-extrabold text-gray-900">Expense Categories</h2>
-                                <button className="text-sm font-bold text-indigo-600 hover:text-indigo-700">View All</button>
-                            </div>
-                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
-                                {categories.map((cat, i) => (
-                                    <div key={i} className="flex flex-col items-center justify-center p-4 rounded-2xl hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-100 cursor-pointer group">
-                                        <div className={`w-12 h-12 rounded-2xl ${cat.bg} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>
-                                            <span className={`material-symbols-rounded ${cat.color} text-[22px]`}>{cat.icon}</span>
-                                        </div>
-                                        <h3 className="text-xs font-bold text-gray-800 mb-1">{cat.name}</h3>
-                                        <p className="text-[10px] text-gray-400 font-medium">{cat.count}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Featured Upcoming Events */}
-                        <div>
-                            <div className="flex items-center justify-between mb-6">
-                                <h2 className="text-lg font-extrabold text-gray-900">Featured Financial Tools</h2>
-                            </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                                {highlights.map((item, i) => (
-                                    <div key={i} className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition-shadow group cursor-pointer flex flex-col h-full">
-                                        <div className="relative h-32 overflow-hidden">
-                                            <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                                            {/* Date Badge overlay */}
-                                            <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm rounded-xl px-2 py-1.5 shadow-sm text-center min-w-[40px]">
-                                                <p className="text-[9px] font-bold text-indigo-600 uppercase leading-none">{item.date.month}</p>
-                                                <p className="text-sm font-extrabold text-gray-900 leading-tight">{item.date.day}</p>
-                                            </div>
-                                        </div>
-                                        <div className="p-4 flex-1 flex flex-col">
-                                            <div className="flex items-center gap-2 mb-2">
-                                                <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md uppercase tracking-wide">{item.category}</span>
-                                            </div>
-                                            <h3 className="text-sm font-bold text-gray-900 leading-snug mb-1 line-clamp-2">{item.title}</h3>
-                                            <div className="flex items-center gap-1 text-[11px] text-gray-500 mt-auto pt-2">
-                                                <span className="material-symbols-rounded text-[14px]">location_on</span>
-                                                <span className="truncate">{item.location}</span>
-                                            </div>
-                                        </div>
-                                        <div className="px-4 py-3 bg-gray-50/50 border-t border-gray-50 flex items-center justify-between mt-auto">
-                                            <span className="text-xs font-extrabold text-gray-900">{item.price}</span>
-                                            <span className="text-[10px] font-bold text-indigo-600 group-hover:underline">View Details</span>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                    </div>
-
-                    {/* Right Column (Sidebar Widgets) */}
-                    <div className="space-y-6">
-                        
-                        {/* Event Statistics */}
-                        <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-                            <h3 className="text-sm font-bold text-gray-800 mb-5">Platform Statistics</h3>
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="bg-indigo-50/50 p-4 rounded-2xl">
-                                    <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mb-2">
-                                        <span className="material-symbols-rounded text-[16px]">groups</span>
-                                    </div>
-                                    <p className="text-xl font-extrabold text-gray-900">10K+</p>
-                                    <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Active Users</p>
-                                </div>
-                                <div className="bg-emerald-50/50 p-4 rounded-2xl">
-                                    <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-2">
-                                        <span className="material-symbols-rounded text-[16px]">category</span>
-                                    </div>
-                                    <p className="text-xl font-extrabold text-gray-900">50+</p>
-                                    <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Categories</p>
-                                </div>
-                                <div className="bg-blue-50/50 p-4 rounded-2xl">
-                                    <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mb-2">
-                                        <span className="material-symbols-rounded text-[16px]">speed</span>
-                                    </div>
-                                    <p className="text-xl font-extrabold text-gray-900">99.9%</p>
-                                    <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Uptime</p>
-                                </div>
-                                <div className="bg-purple-50/50 p-4 rounded-2xl">
-                                    <div className="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center mb-2">
-                                        <span className="material-symbols-rounded text-[16px]">support_agent</span>
-                                    </div>
-                                    <p className="text-xl font-extrabold text-gray-900">24/7</p>
-                                    <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Support</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Calendar Widget */}
-                        <MiniCalendar />
-
-                        {/* Today's Schedule */}
-                        <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-                            <h3 className="text-sm font-bold text-gray-800 mb-5">Today's Schedule</h3>
-                            <div className="space-y-4 relative before:absolute before:inset-y-2 before:left-[5px] before:w-px before:bg-gray-100">
-                                {[
-                                    { time: "9:00 AM", title: "Review Monthly Budget", desc: "Main Dashboard", color: "bg-indigo-500" },
-                                    { time: "12:00 PM", title: "Bill Payment Due", desc: "Utilities Category", color: "bg-orange-500" },
-                                    { time: "4:00 PM", title: "Investment Check", desc: "Portfolio Review", color: "bg-emerald-500" }
-                                ].map((item, i) => (
-                                    <div key={i} className="flex gap-4 relative">
-                                        <div className={`w-3 h-3 rounded-full ${item.color} mt-1 relative z-10 ring-4 ring-white`}></div>
-                                        <div>
-                                            <p className="text-[10px] font-bold text-gray-400 mb-0.5">{item.time}</p>
-                                            <p className="text-xs font-bold text-gray-900 leading-tight mb-1">{item.title}</p>
-                                            <p className="text-[10px] text-gray-500">{item.desc}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* ── CTA ── */}
-            <section className="py-20 px-4 sm:px-6">
                 <motion.div
-                    variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }}
-                    className="max-w-4xl mx-auto text-center bg-gradient-to-r from-indigo-600 to-purple-600 rounded-[2.5rem] p-12 sm:p-16 shadow-2xl relative overflow-hidden"
+                    className="relative z-10 mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 lg:px-12"
+                    initial="hidden"
+                    animate="show"
+                    variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08 } } }}
                 >
-                    <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=1200&q=80')] mix-blend-overlay opacity-20 object-cover"></div>
-                    <div className="relative z-10">
-                        <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">Ready to take control?</h2>
-                        <p className="text-indigo-100 mb-8 text-lg font-light max-w-xl mx-auto">Join thousands of users who manage their finances smarter.</p>
-                        <button
-                            onClick={() => navigate("/register")}
-                            className="px-8 py-4 bg-white text-indigo-700 font-extrabold rounded-xl hover:bg-indigo-50 transition-colors shadow-lg shadow-indigo-900/20"
-                        >
-                            Create Free Account
-                        </button>
+                    <div className="max-w-2xl">
+                        <motion.p variants={fadeUp} className="mb-5 text-sm font-extrabold uppercase text-purple-700">Personal finance, made calmer</motion.p>
+                        <motion.h1 variants={fadeUp} className="font-light text-4xl leading-[1.04] text-slate-950 sm:text-6xl lg:text-7xl">
+                            SmartSpend
+                        </motion.h1>
+                        <motion.p variants={fadeUp} className="mt-4 max-w-xl font-light text-3xl leading-tight text-slate-800 sm:text-4xl">
+                            A clearer way to manage your money.
+                        </motion.p>
+                        <motion.p variants={fadeUp} className="mt-7 max-w-xl text-base font-medium leading-8 text-black sm:text-lg">
+                            Track spending, plan budgets, remember bills, and build savings goals in one free personal finance workspace.
+                        </motion.p>
+                        <motion.div variants={fadeUp} className="mt-9 flex flex-col gap-3 sm:flex-row">
+                            <button type="button" onClick={() => navigate("/register")} className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-purple-600 px-7 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-purple-200 transition-colors hover:bg-purple-700">
+                                Start for free <ArrowRight className="h-4 w-4" />
+                            </button>
+                            <a href="#workflows" className="inline-flex h-13 items-center justify-center rounded-full border border-slate-300 bg-white/80 px-7 py-3.5 text-sm font-extrabold text-slate-800 backdrop-blur transition-colors hover:bg-white">See how it works</a>
+                        </motion.div>
                     </div>
                 </motion.div>
             </section>
 
-            {/* ── FOOTER ── */}
-            <footer className="bg-white border-t border-gray-100 py-10 px-6">
-                <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-                    <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center">
-                            <span className="material-symbols-rounded text-white text-[16px]">account_balance_wallet</span>
+            <section className="border-y border-slate-200 bg-white">
+                <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-y divide-slate-200 px-4 md:grid-cols-4 md:divide-y-0">
+                    {[
+                        ["6+", "Money tools"],
+                        ["Custom", "Categories"],
+                        ["PDF", "Reports"],
+                        ["Free", "No hidden fees"],
+                    ].map(([value, label]) => (
+                        <div key={label} className="px-4 py-7 text-center sm:py-9">
+                            <p className="font-light text-3xl text-slate-950 sm:text-4xl">{value}</p>
+                            <p className="mt-1 text-xs font-bold uppercase text-slate-400">{label}</p>
                         </div>
-                        <span className="font-extrabold text-gray-900 text-lg tracking-tight">ExpenseTracker</span>
+                    ))}
+                </div>
+            </section>
+
+            <section id="workflows" className="bg-white px-5 py-20 sm:px-8 lg:py-24">
+                <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} className="mx-auto max-w-4xl text-center">
+                    <p className="text-sm font-extrabold uppercase text-purple-700">Everyday money routines</p>
+                    <h2 className="mt-4 font-light text-4xl leading-tight text-slate-950 sm:text-5xl">Plan, understand, and improve your finances.</h2>
+                    <p className="mx-auto mt-5 max-w-3xl text-base font-medium leading-8 text-slate-600 sm:text-lg">SmartSpend brings the important parts of personal finance together without clutter, subscriptions, or complicated setup.</p>
+                </motion.div>
+
+                <div className="mx-auto mt-14 grid max-w-7xl gap-5 lg:grid-cols-3">
+                    {workflows.map((workflow, index) => {
+                        const Icon = workflow.icon;
+                        return (
+                            <motion.article key={workflow.title} variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} transition={{ delay: index * 0.06 }} className="group relative min-h-[430px] overflow-hidden rounded-none bg-slate-900 shadow-sm border border-slate-200">
+                                <img src={workflow.image} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent" />
+                                <div className="absolute inset-x-0 bottom-0 p-7 text-center text-white">
+                                    <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-white/70 bg-white/10 backdrop-blur"><Icon className="h-5 w-5" /></span>
+                                    <h3 className="font-light text-3xl">{workflow.title}</h3>
+                                    <p className="mt-2 text-sm font-bold uppercase text-white/80">{workflow.detail}</p>
+                                </div>
+                                <div className="absolute bottom-4 right-4 flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-white shadow-lg transition-transform hover:scale-110 border border-slate-700">
+                                    <ArrowRight className="h-4 w-4" />
+                                </div>
+                            </motion.article>
+                        );
+                    })}
+                </div>
+            </section>
+
+            <section id="features" className="border-y border-slate-200 bg-slate-50 px-5 py-20 sm:px-8 lg:py-24">
+                <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+                    <div className="lg:sticky lg:top-28">
+                        <p className="text-sm font-extrabold uppercase text-purple-700">Designed for real life</p>
+                        <h2 className="mt-4 max-w-xl font-light text-4xl leading-tight text-slate-950 sm:text-5xl">Everything useful, nothing noisy.</h2>
+                        <p className="mt-5 max-w-lg text-base font-medium leading-8 text-slate-600">A focused toolkit for the money decisions you make every week.</p>
                     </div>
+                    <div className="grid gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-2">
+                        {capabilities.map((item) => {
+                            const Icon = item.icon;
+                            return (
+                                <article key={item.title} className="bg-white p-7 sm:p-8">
+                                    <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-purple-50 text-purple-700"><Icon className="h-5 w-5" /></span>
+                                    <h3 className="mt-5 font-light text-2xl text-slate-950">{item.title}</h3>
+                                    <p className="mt-3 text-sm font-medium leading-7 text-slate-600">{item.text}</p>
+                                </article>
+                            );
+                        })}
+                    </div>
+                </div>
+            </section>
 
-                    <nav className="flex items-center gap-6">
-                        {["Features", "About", "Contact", "Privacy"].map((label) => (
-                            <a key={label} href={`#${label.toLowerCase()}`} className="text-sm font-semibold text-gray-500 hover:text-gray-900 transition-colors">{label}</a>
-                        ))}
-                    </nav>
+            <section id="about" className="relative flex min-h-[480px] items-center overflow-hidden bg-slate-900">
+                <img src={planningImage} alt="A person planning finances with a calculator and notebook" className="absolute inset-0 h-full w-full object-cover" />
+                <div className="absolute inset-0 bg-slate-950/55" />
+                <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 lg:px-12">
+                    <div className="max-w-2xl text-white">
+                        <p className="text-sm font-extrabold uppercase text-purple-200">Start today</p>
+                        <h2 className="mt-4 font-light text-4xl leading-tight sm:text-6xl">Ready for a clearer money routine?</h2>
+                        <p className="mt-5 max-w-xl text-base font-medium leading-8 text-slate-200 sm:text-lg">Create an account and turn your dashboard into a practical weekly finance check-in.</p>
+                        <button type="button" onClick={() => navigate("/register")} className="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-purple-600 px-7 text-sm font-extrabold text-white transition-colors hover:bg-purple-700">
+                            Create free account <ArrowRight className="h-4 w-4" />
+                        </button>
+                    </div>
+                </div>
+            </section>
 
-                    <p className="text-sm text-gray-400 font-medium">© {new Date().getFullYear()} ExpenseTracker. All rights reserved.</p>
+            <footer className="border-t border-slate-200 bg-white px-5 pb-6 pt-14 sm:px-8">
+                <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1.5fr_0.7fr_0.7fr_1fr]">
+                    <div className="max-w-sm">
+                        <Link to="/" className="inline-flex items-center gap-3">
+                            <img src="/logo.png" alt="SmartSpend logo" className="h-10 w-10 rounded-lg object-contain" />
+                            <span className="text-lg font-extrabold text-slate-950">SmartSpend</span>
+                        </Link>
+                        <p className="mt-4 text-sm font-medium leading-6 text-slate-500">A free personal finance workspace for tracking expenses, planning budgets, and building better money habits.</p>
+                    </div>
+                    <div>
+                        <p className="text-xs font-extrabold uppercase text-slate-400">Explore</p>
+                        <nav className="mt-4 flex flex-col gap-3">
+                            <a href="#workflows" className="text-sm font-semibold text-slate-600 hover:text-purple-700">Workflows</a>
+                            <a href="#features" className="text-sm font-semibold text-slate-600 hover:text-purple-700">Features</a>
+                            <a href="#top" className="text-sm font-semibold text-slate-600 hover:text-purple-700">Back to top</a>
+                        </nav>
+                    </div>
+                    <div>
+                        <p className="text-xs font-extrabold uppercase text-slate-400">Account</p>
+                        <nav className="mt-4 flex flex-col gap-3">
+                            <Link to="/login" className="text-sm font-semibold text-slate-600 hover:text-purple-700">Log in</Link>
+                            <Link to="/register" className="text-sm font-semibold text-slate-600 hover:text-purple-700">Create account</Link>
+                        </nav>
+                    </div>
+                    <div>
+                        <p className="text-xs font-extrabold uppercase text-slate-400">Built for trust</p>
+                        <div className="mt-4 space-y-3 text-sm font-semibold text-slate-600">
+                            <p className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-600" /> Secure account access</p>
+                            <p className="flex items-center gap-2"><Globe2 className="h-4 w-4 text-purple-600" /> Multi-currency ready</p>
+                            <p className="flex items-center gap-2"><Target className="h-4 w-4 text-blue-600" /> Goal focused planning</p>
+                        </div>
+                    </div>
+                </div>
+                <div className="mx-auto mt-12 flex max-w-7xl flex-col gap-3 border-t border-slate-200 pt-6 text-xs font-semibold text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+                    <p>&copy; {new Date().getFullYear()} SmartSpend. All rights reserved.</p>
+                    <p className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5" /> Free to use. No ads. No hidden fees.</p>
                 </div>
             </footer>
         </div>
